@@ -38,6 +38,20 @@ export function lbsToKg(lbs: number): number {
 }
 
 // min_safe_calories(sex): 1200 female, 1500 male
-export function minSafeCalories(sex: Sex): number {
-  return sex === 'Female' ? 1200 : 1500
+export function minSafeCalories(sex: string): number {
+  return isFemale(sex) ? 1200 : 1500
+}
+
+/** Python: str(sex).strip().lower().startswith("f"). */
+export function isFemale(sex: string): boolean {
+  return String(sex ?? '').trim().toLowerCase().startsWith('f')
+}
+
+/** Python round(): half to even (Math.round is half up). */
+export function pyRound(x: number): number {
+  const f = Math.floor(x)
+  const d = x - f
+  if (d < 0.5) return f
+  if (d > 0.5) return f + 1
+  return f % 2 === 0 ? f : f + 1
 }

@@ -8,7 +8,7 @@
 //   • a taper near the goal so the curve converges instead of overshooting.
 //
 // Nothing here calls a network or an LLM. It is deterministic math.
-import { KCAL_PER_LB, minSafeCalories, type Direction, type Sex } from './constants'
+import { KCAL_PER_LB, minSafeCalories, pyRound, type Direction, type Sex } from './constants'
 import { tdeeKcal } from './mifflin'
 import { clampPaceToSafety, safetyMaxPace } from './safety'
 
@@ -142,7 +142,7 @@ export function runForecast(input: ForecastInput): ForecastResult {
           weightLb: w,
           requestedLb: goal,
           tdeeKcal: tt,
-          targetKcal: Math.round(tt),
+          targetKcal: pyRound(tt),
           capLbWk: safetyMaxPace(w, dir),
           effPaceLbWk: 0,
           capped: false,
@@ -168,8 +168,9 @@ export function runForecast(input: ForecastInput): ForecastResult {
 
 /** target = TDEE + signed pace delta (kcal/day), floored at the safe minimum. */
 function clampTarget(tdee: number, sign: number, paceMagLbWk: number, floor: number): number {
-  const deltaPerDay = (sign * paceMagLbWk * KCAL_PER_LB) / 7.0
-  return Math.max(floor, Math.round(tdee + deltaPerDay))
+  // Python pace_to_kcal_delta: integer delta first, then add to TDEE and round again.
+  const deltaPerDay = pyRound((sign * paceMagLbWk * KCAL_PER_LB) / 7.0)
+  return Math.max(floor, pyRound(tdee + deltaPerDay))
 }
 
 function finalize(
