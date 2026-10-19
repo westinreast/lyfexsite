@@ -196,3 +196,28 @@ function finalize(
     everCapped,
   }
 }
+
+/** The app's first daily kcal number (week 0 of the plan), exported as one function.
+ *  Same arithmetic as week 0 of runForecast: integer pace delta, then TDEE plus delta, floored. */
+export function firstKcal(input: {
+  sex: Sex
+  age: number
+  weightLb: number
+  heightCm: number
+  activity: string
+  /** signed pace in lb/wk: negative to lose, positive to gain, 0 to maintain */
+  signedPaceLbWk: number
+}): number {
+  const dir: Direction = input.signedPaceLbWk < 0 ? 'lose' : input.signedPaceLbWk > 0 ? 'gain' : 'maintain'
+  const sign = dir === 'lose' ? -1 : dir === 'gain' ? 1 : 0
+  const cap = safetyMaxPace(input.weightLb, dir)
+  const mag = Math.min(Math.abs(input.signedPaceLbWk), cap)
+  const tdee = tdeeKcal({
+    sex: input.sex,
+    age: input.age,
+    weightLb: input.weightLb,
+    heightCm: input.heightCm,
+    activity: input.activity,
+  })
+  return clampTarget(tdee, sign, mag, minSafeCalories(input.sex))
+}

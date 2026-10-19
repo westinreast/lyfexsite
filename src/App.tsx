@@ -1,24 +1,12 @@
-import { AuroraBackdrop } from './components/AuroraBackdrop'
-import { Nav } from './components/Nav'
-import { Hero } from './components/Hero'
-import { PlayableEngine } from './components/PlayableEngine'
-import { SignalNoise } from './components/SignalNoise'
-import { AppShowcase } from './components/AppShowcase'
-import { Features, Footer } from './components/Features'
+import { useState } from 'react'
+import { Home } from './Home'
+import { Quiz } from './quiz/Quiz'
+import type { GoalId } from './quiz/data'
+
+interface Run { mode: 'cards' | 'goal'; goal: GoalId | null; n: number }
 
 export default function App() {
-  return (
-    <>
-      <AuroraBackdrop />
-      <Nav />
-      <main>
-        <Hero />
-        <PlayableEngine />
-        <SignalNoise />
-        <AppShowcase />
-        <Features />
-      </main>
-      <Footer />
-    </>
-  )
+  const [run, setRun] = useState<Run | null>(null)
+  if (run) return <Quiz key={run.n} mode={run.mode} goal={run.goal} onExit={() => setRun(null)} />
+  return <Home start={(mode, goal) => setRun({ mode, goal, n: Date.now() })} />
 }
