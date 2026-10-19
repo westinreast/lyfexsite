@@ -21,7 +21,7 @@ export function Home({ start }: Props) {
         <div className="wrap">
           <section className="hero" id="top">
             <div>
-              <p className="eyebrow">Health coach · Android</p>
+              <p className="eyebrow">Android health coach</p>
               <h1 className="h-hero"><span className="acc">{goal.h}</span> One thing at a time.</h1>
               <p className="sub">Pick a goal. LyfeX builds the training and the food, then tells you the one next thing.</p>
               <p className="goals-label">Pick a goal</p>
@@ -121,7 +121,8 @@ export function Home({ start }: Props) {
           </div>
           <div>Google Play: {STORE_TITLE}</div>
           <div>LyfeX is not a medical device and does not diagnose, treat, cure or prevent any condition. Talk to a healthcare professional for medical advice.</div>
-          <div>LyfeX by Westin East. © 2026 Vitalshield Solutions LLC dba LyfeX. <a href="https://westinreast.github.io/lyfexprivacy/">Privacy</a> · <a href="https://westinreast.github.io/lyfexprivacy/terms.html">Terms</a></div>
+          <div>LyfeX by Westin East. © 2026 Vitalshield Solutions LLC dba LyfeX.</div>
+          <div className="legal"><a href="https://westinreast.github.io/lyfexprivacy/">Privacy</a><a href="https://westinreast.github.io/lyfexprivacy/terms.html">Terms</a></div>
         </footer>
       </div>
     </>

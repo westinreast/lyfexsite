@@ -32,5 +32,5 @@ export const FAQ = [
   ['Do I need a wearable?', 'No. A scale and a food log are enough to start. A tracker adds sleep and recovery.'],
   ['Is there an iPhone app?', 'Not yet. Android comes first.'],
   ['What does the Coach see?', 'Only what a reply needs, sent through LyfeX’s own server. Records stay on your phone.'],
-  ['How do I cancel?', 'In Google Play, under Subscriptions. Two taps.'],
+  ['How do I cancel?', 'In Google Play, under Subscriptions.'],
 ]
