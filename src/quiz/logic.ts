@@ -1,4 +1,4 @@
-import { clampPaceToSafety, dateBand, firstKcal, type DateBand } from '../engine'
+import { checkTargetGates, dateBand, firstKcal, webQuizRate, type DateBand, type RefusalCode } from '../engine'
 import { CARDS, type Activity, type GoalId } from './data'
 
 export type Step =
@@ -68,21 +68,31 @@ export function whyLine(q: QState): string {
 const heightIn = (q: QState) => (+q.ft || 0) * 12 + (+q.inch || 0)
 export const bmi = (q: QState) => (heightIn(q) > 0 ? (703 * +q.wt) / (heightIn(q) ** 2) : 0)
 
-/** Safety gates run before any number is shown. Null means the numbers may be shown. */
-export function gate(q: QState): { t: string; b: string } | null {
-  const age = +q.age, wt = +q.wt
-  if (!(age > 0 && wt > 0 && heightIn(q) > 0)) return { t: 'Add all four numbers', b: 'Age, weight and height start the plan. Go back and fill them in.' }
-  if (age < 18) return { t: 'LyfeX is for adults 18 and over', b: 'Come back when you turn 18. Until then, a doctor or a parent is the right person to set food and training targets.' }
-  if (q.pg || q.ed) return { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie targets during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' }
-  if (q.goal === 'fat' && bmi(q) < 18.5) return { t: 'Your weight is already low for your height', b: 'LyfeX does not set a calorie deficit at this weight. Build muscle and Feel better are open to you.' }
-  if (q.goal === 'fat' && (703 * (wt - q.lose)) / (heightIn(q) ** 2) < 18.5) {
-    return { t: 'That goal is below a healthy weight', b: 'LyfeX does not plan a loss that ends under a BMI of 18.5. Go back and pick a smaller amount, or choose another goal.' }
-  }
-  return null
+const STOPS: Record<RefusalCode, { t: string; b: string }> = {
+  under_18: { t: 'LyfeX is for adults 18 and over', b: 'Come back when you turn 18. Until then, a doctor or a parent is the right person to set food and training targets.' },
+  pregnancy_or_breastfeeding: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie targets during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },
+  eating_disorder_history: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie targets during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },
+  bmi_unverifiable: { t: 'Add all four numbers', b: 'Age, weight and height start the plan. Go back and fill them in.' },
+  bmi_floor: { t: 'Your weight is already low for your height', b: 'LyfeX does not set a calorie deficit at this weight. Build muscle and Feel better are open to you.' },
+  goal_bmi_floor: { t: 'That goal is below a healthy weight', b: 'LyfeX does not plan a loss that ends under a BMI of 18.5. Go back and pick a smaller amount, or choose another goal.' },
 }
 
-/** Web pace limit for a lose-fat plan: half a pound a week, never above the safety cap. */
-export const WEB_PACE_LB_WK = 0.5
+/** Requested pace for the web path: half a pound a week to lose, none otherwise. */
+const WEB_REQUESTED_LB_WK = -0.5
+
+/** Safety gates run before any number is shown (engine/gates.ts, parity-tested). Null means numbers may be shown. */
+export function gate(q: QState): { t: string; b: string } | null {
+  const age = +q.age, wt = +q.wt
+  if (!(age > 0 && wt > 0 && heightIn(q) > 0)) return STOPS.bmi_unverifiable
+  const lose = q.goal === 'fat'
+  const r = checkTargetGates({
+    age, weightLbs: wt, heightCm: heightIn(q) * 2.54,
+    rateLbPerWeek: lose ? WEB_REQUESTED_LB_WK : 0,
+    goalWeightLbs: lose ? wt - q.lose : null,
+    pregnantOrBreastfeeding: q.pg, eatingDisorderHistory: q.ed,
+  })
+  return r ? STOPS[r.code] : null
+}
 
 export interface Result {
   kcal: number
@@ -104,13 +114,13 @@ export function result(q: QState, today = new Date()): Result {
   const wt = +q.wt
   const heightCm = heightIn(q) * 2.54
   const lose = q.goal === 'fat'
-  const pace = lose ? Math.abs(clampPaceToSafety(-WEB_PACE_LB_WK, wt).cappedLbPerWeek) : 0
+  const pace = lose ? Math.abs(webQuizRate(WEB_REQUESTED_LB_WK, wt)[0]) : 0
   const kcal = firstKcal({ sex: q.sex, age: +q.age, weightLb: wt, heightCm, activity: q.act, signedPaceLbWk: lose ? -pace : 0 })
   const out: Result = { kcal, protein: Math.round((wt * 0.45359237 * 1.6) / 5) * 5 }
   if (lose) {
-    out.band = dateBand(q.lose, pace)
+    out.band = dateBand(q.lose, -pace, wt) ?? undefined
     const d = nextMonday(today)
-    d.setDate(d.getDate() + out.band.weeks * 7)
+    d.setDate(d.getDate() + (out.band?.weeks ?? 0) * 7)
     out.date = d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
     out.allBy = d.toLocaleDateString('en-US', { month: 'long' })
   }

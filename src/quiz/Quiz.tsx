@@ -193,9 +193,9 @@ export function Quiz({ mode, goal, onExit }: Props) {
         const g = q.goal ?? 'str'
         let dateLine = ''
         if (lf && r.band) {
-          dateLine = r.band.beyondHorizon
-            ? `If you hit that every week, about ${r.band.lbBy16} lb by week 16, give or take 4 weeks. All ${q.lose} by about ${r.allBy}.`
-            : `If you hit that every week, about ${r.date}, give or take ${r.band.bandWeeks} weeks.`
+          dateLine = r.band.horizonExceeded
+            ? `If you hit that every week, about ${r.band.reachableLbByWeek16} lb by week 16, give or take 4 weeks. All ${q.lose} by about ${r.allBy}.`
+            : `If you hit that every week, about ${r.date}, give or take ${r.band.bandHalfWidthWeeks} weeks.`
         }
         return (
           <>
