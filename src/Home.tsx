@@ -84,8 +84,8 @@ export function Home({ start }: Props) {
         <section className="blk two" id="about">
           <div className="priv">
             <p className="eyebrow">Privacy</p>
-            <h2 className="h2">Records stay on your phone.</h2>
-            <p>Logs, labs and weigh-ins live on your device. Nothing is sold. The Coach sees only what a reply needs.</p>
+            <h2 className="h2">Your records live on your phone first.</h2>
+            <p>Logs, labs and weigh-ins are stored on your device. Signing in syncs them to your account. Nothing is sold. The Coach sees only what a reply needs.</p>
             <p className="proof"><a href="https://westinreast.github.io/lyfexprivacy/">Privacy policy</a></p>
           </div>
           <div className="fdr">
@@ -94,7 +94,7 @@ export function Home({ start }: Props) {
             <div style={{ height: 18 }} />
             <p className="eyebrow">Founder</p>
             <h2 className="h2">Made by Westin East.</h2>
-            <p>One person, no investors. Every number in the app cites its source. Founding members get a direct line to me.</p>
+            <p>One person, no investors. The constants behind your targets cite their research.</p>
           </div>
         </section>
 

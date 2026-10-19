@@ -31,6 +31,6 @@ export const FAQ = [
   ['Is LyfeX medical?', 'No. LyfeX is not a medical device. It does not diagnose, treat, cure or prevent any condition. Ask a doctor for medical advice.'],
   ['Do I need a wearable?', 'No. A scale and a food log are enough to start. A tracker adds sleep and recovery.'],
   ['Is there an iPhone app?', 'Not yet. Android comes first.'],
-  ['What does the Coach see?', 'Only what a reply needs, sent through LyfeX’s own server. Records stay on your phone.'],
+  ['What does the Coach see?', 'Only what a reply needs, sent through LyfeX’s own server. Your records live on your phone first.'],
   ['How do I cancel?', 'In Google Play, under Subscriptions.'],
 ]
