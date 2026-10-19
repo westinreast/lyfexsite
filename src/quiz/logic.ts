@@ -75,6 +75,9 @@ export function gate(q: QState): { t: string; b: string } | null {
   if (age < 18) return { t: 'LyfeX is for adults 18 and over', b: 'Come back when you turn 18. Until then, a doctor or a parent is the right person to set food and training targets.' }
   if (q.pg || q.ed) return { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie targets during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' }
   if (q.goal === 'fat' && bmi(q) < 18.5) return { t: 'Your weight is already low for your height', b: 'LyfeX does not set a calorie deficit at this weight. Build muscle and Feel better are open to you.' }
+  if (q.goal === 'fat' && (703 * (wt - q.lose)) / (heightIn(q) ** 2) < 18.5) {
+    return { t: 'That goal is below a healthy weight', b: 'LyfeX does not plan a loss that ends under a BMI of 18.5. Go back and pick a smaller amount, or choose another goal.' }
+  }
   return null
 }
 
