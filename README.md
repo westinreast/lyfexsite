@@ -24,7 +24,7 @@ Two interactive surfaces:
 2. **Signal through noise** — scrub noisy daily weigh-ins and watch the actual Kalman filter draw
    the true trend and call the real rate of change with honest confidence.
 
-No network calls. No LLM. Your numbers never leave the page.
+No LLM. The quiz math runs in your browser and your answers never leave the page. The one network call is the optional launch-list email.
 
 ## Local development
 

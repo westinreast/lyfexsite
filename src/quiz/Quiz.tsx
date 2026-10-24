@@ -254,8 +254,9 @@ export function Quiz({ mode, goal, onExit }: Props) {
             <div className="qfield"><label htmlFor="q-email">Email</label><input id="q-email" type="email" autoComplete="email" value={q.email} placeholder="you@email.com" onChange={(e) => set({ email: e.target.value })} /></div>
             <label className="qchk">
               <input type="checkbox" checked={q.consent} onChange={(e) => set({ consent: e.target.checked })} />
-              <span>Email me once when LyfeX opens on Android. I know my quiz answers stay in this browser and are not sent or saved.</span>
+              <span>Email me once when LyfeX opens on Android. My quiz answers stay in this browser. Only my email is saved.</span>
             </label>
+            <p className="qsmall"><a href="https://westinreast.github.io/lyfexprivacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
             {failed && <p className="qsmall" role="alert">That did not go through. Try again in a moment.</p>}
             <Nav go={go} next={busy ? 'Adding' : 'Add me to the list'} disabled={!ok} onNext={async () => {
               setBusy(true); setFailed(false)

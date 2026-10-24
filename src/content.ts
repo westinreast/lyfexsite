@@ -22,15 +22,15 @@ export const STEPS = [
 ]
 
 export const TIERS = [
-  { word: 'Works', n: 'Free', l: 'A goal, a plan and the one next thing. Every Monday, a verdict.', p: '$0', pm: 'Free forever' },
-  { word: 'Adapts', n: 'Pro', l: 'Adds the why behind each verdict, plan rewrites, discoveries and meal plans.', p: '$99.99 a year', pm: '$8.34 a month', save: 'Save $79', alt: 'or $14.99 monthly' },
-  { word: 'Proves', n: 'Elite', l: 'Adds Did it work: a check on every change you make, and your next experiment.', p: '$178.99 a year', pm: '$14.92 a month', save: 'Save $180', alt: 'or $29.99 monthly', badge: 'FULL PLAN' },
+  { word: 'Works', n: 'Free', l: 'A goal, a plan and the one next thing. Every Monday, a verdict.', p: '$0', pm: 'Free forever, with ads' },
+  { word: 'Adapts', n: 'Pro', l: 'Adds the why behind each verdict, plan rewrites, discoveries, meal plans and no ads.', p: '$99.99 a year', pm: '$8.34 a month', save: 'Save $79', alt: 'or $14.99 monthly' },
+  { word: 'Proves', n: 'Elite', l: 'Adds Did it work: a check on whether a change worked or was noise, and your next experiment.', p: '$178.99 a year', pm: '$14.92 a month', save: 'Save $180', alt: 'or $29.99 monthly', badge: 'FULL PLAN' },
 ]
 
 export const FAQ = [
   ['Is LyfeX medical?', 'No. LyfeX is not a medical device. It does not diagnose, treat, cure or prevent any condition. Ask a doctor for medical advice.'],
   ['Do I need a wearable?', 'No. A scale and a food log are enough to start. A tracker adds sleep and recovery.'],
   ['Is there an iPhone app?', 'Not yet. Android comes first.'],
-  ['What does the Coach see?', 'Only what a reply needs, sent through LyfeX’s own server. Your records live on your phone first.'],
+  ['What does the Coach see?', 'Your message and a summary of your recent data. They go through LyfeX’s own server to AI providers, including Google, OpenAI and Anthropic. Food photos are read and not stored. Genetic data never leaves your phone.'],
   ['How do I cancel?', 'In Google Play, under Subscriptions.'],
 ]

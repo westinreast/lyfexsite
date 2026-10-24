@@ -78,14 +78,14 @@ export function Home({ start }: Props) {
               </div>
             ))}
           </div>
-          <p className="terms">Yearly plans start with a free month. Monthly plans start with 7 free days. A reminder comes before any trial ends. Cancel in Google Play, under Subscriptions.</p>
+          <p className="terms">Yearly plans start with a free month. Monthly plans start with 7 free days. Google Play emails you a reminder before any trial ends. Cancel in Google Play, under Subscriptions.</p>
         </section>
 
         <section className="blk two" id="about">
           <div className="priv">
             <p className="eyebrow">Privacy</p>
             <h2 className="h2">Your records live on your phone first.</h2>
-            <p>Logs, labs and weigh-ins are stored on your device. Signing in syncs them to your account. Nothing is sold. The Coach sees only what a reply needs.</p>
+            <p>Logs, labs and weigh-ins are saved on your phone. A backup syncs to your account so you can restore it on a new phone. We do not sell your health data. When you ask the Coach, your message and a summary of recent data go through our server to an AI provider.</p>
             <p className="proof"><a href="https://westinreast.github.io/lyfexprivacy/">Privacy policy</a></p>
           </div>
           <div className="fdr">
@@ -94,7 +94,7 @@ export function Home({ start }: Props) {
             <div style={{ height: 18 }} />
             <p className="eyebrow">Founder</p>
             <h2 className="h2">Made by Westin East.</h2>
-            <p>One person, no investors. The constants behind your targets cite their research.</p>
+            <p>One person, no investors. Your targets start from published formulas, such as Mifflin-St Jeor.</p>
           </div>
         </section>
 
@@ -119,7 +119,7 @@ export function Home({ start }: Props) {
               <a href="mailto:westinreast@lyfex.ai">Support</a>
             </div>
           </div>
-          <div>Google Play: {STORE_TITLE}</div>
+          <div>Coming to Google Play: {STORE_TITLE}</div>
           <div>LyfeX is not a medical device and does not diagnose, treat, cure or prevent any condition. Talk to a healthcare professional for medical advice.</div>
           <div>LyfeX by Westin East. © 2026 Vitalshield Solutions LLC dba LyfeX.</div>
           <div className="legal"><a href="https://westinreast.github.io/lyfexprivacy/">Privacy</a><a href="https://westinreast.github.io/lyfexprivacy/terms.html">Terms</a></div>

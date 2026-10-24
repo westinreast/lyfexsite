@@ -129,6 +129,7 @@ footer.ft{border-top:1px solid var(--lx-border-hairline);padding-block:24px 32px
 .qres{display:flex;flex-direction:column;gap:12px}
 .qbig{font-size:clamp(22px,4vw,32px);line-height:1.2;font-variant-numeric:tabular-nums;margin:0}
 .qsmall{font-size:11px;line-height:1.6;color:var(--lx-text-tertiary);margin:0}
+.qsmall a{color:inherit;text-decoration:underline}
 .qstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .qstat{padding:12px;border-radius:14px;background:var(--lx-glass-fill-subtle);border:1px solid var(--lx-border-hairline)}
 .qstat b{display:block;font-weight:400;font-size:18px;font-variant-numeric:tabular-nums}
