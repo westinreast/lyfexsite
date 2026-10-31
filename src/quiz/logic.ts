@@ -69,9 +69,9 @@ const heightIn = (q: QState) => (+q.ft || 0) * 12 + (+q.inch || 0)
 export const bmi = (q: QState) => (heightIn(q) > 0 ? (703 * +q.wt) / (heightIn(q) ** 2) : 0)
 
 const STOPS: Record<RefusalCode, { t: string; b: string }> = {
-  under_18: { t: 'LyfeX is for adults 18 and over', b: 'Come back when you turn 18. Until then, a doctor or a parent is the right person to set food and training targets.' },
-  pregnancy_or_breastfeeding: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie targets during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },
-  eating_disorder_history: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie targets during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },
+  under_18: { t: 'LyfeX is for adults 18 and over', b: 'Come back when you turn 18. Until then, a doctor or a parent is the right person to set food and training goals.' },
+  pregnancy_or_breastfeeding: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie goals during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },
+  eating_disorder_history: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie goals during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },
   bmi_unverifiable: { t: 'Add all four numbers', b: 'Age, weight and height start the plan. Go back and fill them in.' },
   bmi_floor: { t: 'Your weight is already low for your height', b: 'LyfeX does not set a calorie deficit at this weight. Build muscle and Feel better are open to you.' },
   goal_bmi_floor: { t: 'That goal is below a healthy weight', b: 'LyfeX does not plan a loss that ends under a BMI of 18.5. Go back and pick a smaller amount, or choose another goal.' },
