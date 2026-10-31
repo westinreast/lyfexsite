@@ -15,9 +15,9 @@ export type RefusalCode =
 
 export const REFUSAL_MESSAGES: Record<RefusalCode, string> = {
   under_18: 'LyfeX is for adults 18 and over.',
-  pregnancy_or_breastfeeding: 'We do not set calorie targets during pregnancy or breastfeeding. Check with your clinician.',
-  eating_disorder_history: 'We do not set calorie targets with an eating-disorder history. Check with your clinician.',
-  bmi_unverifiable: 'We need your height and weight before we can set a calorie target.',
+  pregnancy_or_breastfeeding: 'We do not set calorie goals during pregnancy or breastfeeding. Check with your clinician.',
+  eating_disorder_history: 'We do not set calorie goals with an eating-disorder history. Check with your clinician.',
+  bmi_unverifiable: 'We need your height and weight before we can set a calorie goal.',
   bmi_floor: 'At your height and weight a calorie deficit is not safe. We do not set one.',
   goal_bmi_floor: 'That goal weight is in the underweight range for your height. Pick a higher goal weight.',
 }
