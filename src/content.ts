@@ -23,8 +23,8 @@ export const STEPS = [
 
 export const TIERS = [
   { word: 'Works', n: 'Free', l: 'A goal, a plan and the one next thing. Every Monday, a verdict.', p: '$0', pm: 'Free forever, with ads' },
-  { word: 'Adapts', n: 'Pro', l: 'Adds the why behind each verdict, plan rewrites, discoveries, meal plans and no ads.', p: '$99.99 a year', pm: '$8.34 a month', save: 'Save $79', alt: 'or $14.99 monthly' },
-  { word: 'Proves', n: 'Elite', l: 'Adds Did it work: a check on whether a change worked or was noise, and your next experiment.', p: '$178.99 a year', pm: '$14.92 a month', save: 'Save $180', alt: 'or $29.99 monthly', badge: 'FULL PLAN' },
+  { word: 'Adapts', n: 'Pro', l: 'Adds the why behind each verdict, plan rewrites, discoveries, meal plans and no ads.', p: '$99.99 a year', pm: '$8.33 a month', save: 'Save $79', alt: 'or $14.99 monthly' },
+  { word: 'Proves', n: 'Elite', l: 'Adds Did it work: a check on whether a change worked or was noise, and your next experiment.', p: '$179.99 a year', pm: '$15.00 a month', save: 'Save $179', alt: 'or $29.99 monthly', badge: 'FULL PLAN' },
 ]
 
 export const FAQ = [
