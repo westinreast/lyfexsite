@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CARRY_OVER_READY } from './content'
 import { confirmFnUrl } from './quiz/save'
 
 type View = { kind: 'confirm' | 'delete'; token: string } | { kind: 'kept' | 'expired' | 'error' | 'deleted' }
@@ -13,8 +14,8 @@ function parse(): View {
 const COPY = {
   confirm: { title: 'Keep your plan', line: 'Tap the button to keep your answers for the app. Nothing changes until you tap.', button: 'Keep my plan' },
   delete: { title: 'Erase your answers', line: 'Tap the button to erase the answers and numbers we saved for this email.', button: 'Erase my answers' },
-  kept: { title: 'Your plan is kept', line: 'Sign up in the LyfeX app with the same email and your answers are waiting.', button: '' },
-  deleted: { title: 'Your answers are erased', line: 'Nothing is saved for this email now.', button: '' },
+  kept: { title: 'Your plan is kept', line: CARRY_OVER_READY ? 'Sign up in the LyfeX app with the same email and your answers are waiting.' : 'Your answers and numbers stay saved for this email until you erase them.', button: '' },
+  deleted: { title: 'Your answers are erased', line: 'Every answer and number saved for this email is erased.', button: '' },
   expired: { title: 'This link has ended', line: 'It was used, or it is older than 14 days. You can take the quiz again.', button: '' },
   error: { title: 'That did not go through', line: 'Try the button again in a moment.', button: '' },
 } as const

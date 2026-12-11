@@ -18,6 +18,13 @@ export const CARRY_OVER_READY = false
  */
 export const EMAIL_NUMBERS_READY = false
 
+/**
+ * The backend is live only when BOTH switches are on: saveQuiz (quiz/save.ts) sends the answers and the numbers to
+ * web-quiz-save only then, and otherwise sends the email alone to the waitlist. Every line about what is saved
+ * reads this one value, so no sentence can say "only my email" while the answers are sent, or the reverse.
+ */
+export const SAVES_ANSWERS = CARRY_OVER_READY && EMAIL_NUMBERS_READY
+
 export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lyfex.lyfex'
 export const PRIVACY_URL = 'https://westinreast.github.io/lyfexprivacy/'
 export const TERMS_URL = 'https://westinreast.github.io/lyfexprivacy/terms.html'
@@ -29,7 +36,7 @@ export const HERO = {
   eyebrow: 'Free. No account to start',
   a: 'Your ', b: 'calories and macros', c: ' in one minute.',
   sub: 'Answer six questions. See your calories, protein, carbs and fat, and about when you could reach your goal.',
-  small: 'Your answers stay in this browser. Android app first.',
+  small: SAVES_ANSWERS ? 'Your answers stay in this browser until you save them with your email. Android app first.' : 'Your answers stay in this browser. Android app first.',
 }
 
 export const SECTIONS = {
@@ -46,7 +53,7 @@ export const THREE = [
 ] as const
 
 export const STEPS = [
-  { n: 'Step 1', b: 'Answer', s: 'Six quick questions. Your answers stay in this browser.' },
+  { n: 'Step 1', b: 'Answer', s: SAVES_ANSWERS ? 'Six quick questions. Your answers stay in this browser until you save them.' : 'Six quick questions. Your answers stay in this browser.' },
   { n: 'Step 2', b: 'See your numbers', s: 'Calories, protein, carbs and fat for your goal, and about when you could get there.' },
   { n: 'Step 3', b: 'Open the app', s: 'The app builds your training week, checks the numbers against your weigh-ins and tells you the one next thing.' },
 ]
@@ -83,17 +90,20 @@ export const FAQ = [
 const wait = LAUNCH_PHASE === 'waitlist'
 /** Every string that differs between the waitlist and the open beta. */
 export const PHASE = {
-  consent: wait
-    ? (EMAIL_NUMBERS_READY
-      ? 'Email me my numbers, and once when LyfeX opens on Android. Only my email is saved. My answers stay in this browser.'
-      : 'Email me once when LyfeX opens on Android. Only my email is saved. My answers stay in this browser.')
-    : (EMAIL_NUMBERS_READY
-      ? 'Email me my numbers and the open beta link. Only my email is saved. My answers stay in this browser.'
+  /** The consent wording. The saved-answers form has its own id, CONSENT_TEXT_VERSION in quiz/save.ts. */
+  consent: SAVES_ANSWERS
+    ? (wait
+      ? 'Email me my numbers, and once when LyfeX opens on Android. Save my email, my answers and these numbers so the app can load them. I can delete them from the email.'
+      : 'Email me my numbers and the open beta link. Save my email, my answers and these numbers so the app can load them. I can delete them from the email.')
+    : (wait
+      ? 'Email me once when LyfeX opens on Android. Only my email is saved. My answers stay in this browser.'
       : 'Email me the open beta link. Only my email is saved. My answers stay in this browser.'),
+  /** What the result page says about where the answers live. */
+  browserNote: SAVES_ANSWERS ? 'Your answers stay in this browser until you save them with your email.' : 'Your answers are only in this browser.',
   saveTitle: wait
-    ? (EMAIL_NUMBERS_READY ? 'Save these numbers and join the list' : 'Join the list')
-    : (EMAIL_NUMBERS_READY ? 'Email me these numbers' : 'Get the open beta link'),
-  saveButton: EMAIL_NUMBERS_READY ? 'Email me my numbers' : (wait ? 'Join the list' : 'Email me the link'),
+    ? (SAVES_ANSWERS ? 'Save these numbers and join the list' : 'Join the list')
+    : (SAVES_ANSWERS ? 'Email me these numbers' : 'Get the open beta link'),
+  saveButton: SAVES_ANSWERS ? 'Email me my numbers' : (wait ? 'Join the list' : 'Email me the link'),
   doneEyebrow: wait ? 'On the list' : 'Sent',
   doneTitle: wait ? 'You are on the list.' : 'Check your inbox.',
   doneLine: (email: string) => wait

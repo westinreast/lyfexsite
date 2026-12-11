@@ -1,5 +1,5 @@
 import { joinWaitlist, signupSource } from '../lib/waitlist'
-import { CARRY_OVER_READY, EMAIL_NUMBERS_READY, LAUNCH_PHASE } from '../content'
+import { LAUNCH_PHASE, SAVES_ANSWERS } from '../content'
 import { dateLine } from './format'
 import { signedPace, type QState, type Result } from './logic'
 
@@ -7,7 +7,7 @@ import { signedPace, type QState, type Result } from './logic'
 export type SaveState = 'sent' | 'deferred' | 'failed'
 
 /** The consent wording id the backend accepts (web-quiz-v1 section 4.4). A new wording is a new id. */
-export const CONSENT_TEXT_VERSION = 'wq-consent-2026-12-v1'
+export const CONSENT_TEXT_VERSION = 'wq-consent-2026-12-v2'
 
 /**
  * Where web-quiz-save lives, for example https://<project>.supabase.co/functions/v1/web-quiz-save.
@@ -70,7 +70,7 @@ function turnstileToken(): Promise<string> {
  * Until the main session flips the flags after the cloud steps, it sends only the email to the waitlist.
  */
 export async function saveQuiz(email: string, answers: QState, result: Result): Promise<SaveState> {
-  if (!SAVE_URL || !EMAIL_NUMBERS_READY || !CARRY_OVER_READY) {
+  if (!SAVE_URL || !SAVES_ANSWERS) {
     return (await joinWaitlist(email, 'quiz')) ? 'sent' : 'failed'
   }
   try {

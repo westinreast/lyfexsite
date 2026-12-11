@@ -42,6 +42,23 @@ ok('no result for a minor', Q.result({ ...base, age: 17 }) === null)
 ok('carry over off', Q.CARRY_OVER_READY === false && Q.PHASE.carryOver === '')
 ok('waitlist consent never mentions the app carrying answers', !/carry|come with you/i.test(Q.PHASE.consent))
 
+// What the page says about saving follows the same readiness flags as what saveQuiz does. Build content twice:
+// as shipped (both flags false) and with both flipped, and read every saving sentence from each.
+const flipped = path.join(mkdtempSync(path.join(tmpdir(), 'lyfex-claims-on-')), 'c.mjs')
+await build({ stdin: { contents: "export * from './src/content'", resolveDir: root, loader: 'ts' }, bundle: true, format: 'esm', outfile: flipped, logLevel: 'error',
+  plugins: [{ name: 'flip', setup(b) { b.onLoad({ filter: /content\.ts$/ }, (a) => ({ loader: 'ts', contents: readFileSync(a.path, 'utf8').replace('CARRY_OVER_READY = false', 'CARRY_OVER_READY = true').replace('EMAIL_NUMBERS_READY = false', 'EMAIL_NUMBERS_READY = true') })) } }] })
+const On = await import(pathToFileURL(flipped).href)
+const Off = Q
+const saysEmailOnly = (t) => /only my email is saved|answers stay in this browser|answers are only in this browser/i.test(t)
+const lines = (C) => [C.HERO.small, C.STEPS[0].s, C.PHASE.consent, C.PHASE.browserNote]
+ok('before the backend: every line says only the email is saved or the answers stay in the browser', Off.SAVES_ANSWERS === false && lines(Off).every(saysEmailOnly), lines(Off).join(' | '))
+ok('before the backend: the consent says only the email is saved', /Only my email is saved/.test(Off.PHASE.consent))
+ok('after the backend: no line claims only the email is saved or that answers never leave the browser', On.SAVES_ANSWERS === true && ![On.PHASE.consent, On.PHASE.browserNote].some((t) => /only my email|only in this browser/i.test(t)), [On.PHASE.consent, On.PHASE.browserNote].join(' | '))
+ok('after the backend: the hero and step 1 say the answers stay until saved', /until you save/.test(On.HERO.small) && /until you save/.test(On.STEPS[0].s))
+ok('after the backend: the consent names the answers, the numbers and deletion', /my answers and these numbers/.test(On.PHASE.consent) && /delete/.test(On.PHASE.consent))
+ok('consent text id is v2 exactly when answers are saved', /wq-consent-2026-12-v2/.test(readFileSync(path.join(root, 'src/quiz/save.ts'), 'utf8')))
+ok('plan page never says nothing is saved', !/Nothing is saved/.test(readFileSync(path.join(root, 'src/Plan.tsx'), 'utf8')))
+
 function files(dir) {
   return readdirSync(dir).flatMap((f) => {
     const p = path.join(dir, f)
@@ -51,8 +68,8 @@ function files(dir) {
 for (const f of files(path.join(root, 'src'))) {
   const t = readFileSync(f, 'utf8')
   const rel = path.relative(root, f)
-  if (/(content\.ts|quiz\/|Home\.tsx|Pricing\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) ok(`no em dash, arrow or missing glyph in ${rel}`, !/[\u2014\u2013\u2192\u2191\u2193\u2713\u2605\u25cf\u03c3\u2082]/.test(t))
-  if (/(content\.ts|quiz\/|Home\.tsx|Pricing\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) {
+  if (/(content\.ts|quiz\/|Home\.tsx|Pricing\.tsx|Plan\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) ok(`no em dash, arrow or missing glyph in ${rel}`, !/[\u2014\u2013\u2192\u2191\u2193\u2713\u2605\u25cf\u03c3\u2082]/.test(t))
+  if (/(content\.ts|quiz\/|Home\.tsx|Pricing\.tsx|Plan\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) {
     ok(`no "target" in visitor copy in ${rel}`, !/\btargets? (?!=)/i.test(t.replace(/e\.target\.value|target="_blank"/g, '')), (t.match(/.{20}\btargets? .{10}/i) || [''])[0])
     ok(`no exclamation mark in ${rel}`, !/['"`>][^'"`<{}]*\w!['"`<]/.test(t))
   }

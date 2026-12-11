@@ -78,7 +78,7 @@ export function ResultView({ q, r, onRestart }: { q: QState; r: Result; onRestar
         <Numbers r={r} />
         {dl && <p className="res-date">{dl}</p>}
         <p className="qsmall">This is an estimate from your age, height, weight and how much you move, using formulas that fit groups of people. LyfeX re-checks it every week from your own weigh-ins and meals.</p>
-        <p className="qsmall">Your answers are only in this browser. LyfeX is not a medical device.</p>
+        <p className="qsmall">{PHASE.browserNote} LyfeX is not a medical device.</p>
         <button className="qlink" type="button" onClick={onRestart}>Start over</button>
       </div>
       <aside className="res-side">
