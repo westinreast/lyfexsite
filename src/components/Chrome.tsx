@@ -1,0 +1,30 @@
+import { Lockup } from './Lockup'
+import { PHASE, PRIVACY_URL, TAGLINE, TERMS_URL } from '../content'
+
+export function Nav({ onQuiz }: { onQuiz: () => void }) {
+  return (
+    <header className="nav"><div className="wrap"><div className="nav-in">
+      <a className="lockup" href="#/" aria-label="LyfeX home"><img alt="" src="./crest.svg" /><span>LYFE<span className="x">X</span></span></a>
+      <nav className="links" aria-label="Sections"><a href="#how">Method</a><a href="#/pricing">Pricing</a><a href="#about">About</a></nav>
+      <button className="lx-outline gel-sm" type="button" onClick={onQuiz}>Take the quiz</button>
+    </div></div></header>
+  )
+}
+
+export function Footer() {
+  return (
+    <footer className="ft">
+      <div className="top">
+        <div><Lockup /><div className="tag">{TAGLINE}</div></div>
+        <div className="fl">
+          <a href="#how">Method</a><a href="#/pricing">Pricing</a><a href="#about">About</a>
+          <a href="mailto:westinreast@lyfex.ai">Support</a>
+          <a href={PRIVACY_URL}>Privacy</a><a href={TERMS_URL}>Terms</a>
+        </div>
+      </div>
+      <div>{PHASE.footerStore}</div>
+      <div>LyfeX is not a medical device and does not diagnose, treat, cure or prevent any condition. Talk to a healthcare professional for medical advice.</div>
+      <div>LyfeX by Westin East. © 2026 Vitalshield Solutions LLC dba LyfeX.</div>
+    </footer>
+  )
+}

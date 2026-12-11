@@ -1,12 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Home } from './Home'
+import { Pricing } from './Pricing'
 import { Quiz } from './quiz/Quiz'
-import type { GoalId } from './quiz/data'
 
-interface Run { mode: 'cards' | 'goal'; goal: GoalId | null; n: number }
+interface Run { card: string | null; n: number }
+const route = () => (window.location.hash.startsWith('#/pricing') ? 'pricing' : 'home')
 
 export default function App() {
   const [run, setRun] = useState<Run | null>(null)
-  if (run) return <Quiz key={run.n} mode={run.mode} goal={run.goal} onExit={() => setRun(null)} />
-  return <Home start={(mode, goal) => setRun({ mode, goal, n: Date.now() })} />
+  const [page, setPage] = useState(route())
+  useEffect(() => {
+    const on = () => { setPage(route()); setRun(null); if (window.location.hash.startsWith('#/')) window.scrollTo({ top: 0 }) }
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  const start = (card: string | null) => setRun({ card, n: Date.now() })
+  if (run) return <Quiz key={run.n} card={run.card} onExit={() => setRun(null)} />
+  return page === 'pricing' ? <Pricing start={start} /> : <Home start={start} />
 }

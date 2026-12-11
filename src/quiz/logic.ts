@@ -1,62 +1,56 @@
-import { checkTargetGates, dateBand, firstKcal, webQuizRate, type DateBand, type RefusalCode } from '../engine'
+import {
+  checkTargetGates, dateBand, defaultPace, firstNumber, lossPaceStops, recommendedLossStop,
+  type DateBand, type FirstNumber, type GoalKey, type RefusalCode,
+} from '../engine'
 import { CARDS, type Activity, type GoalId } from './data'
 
-export type Step =
-  | 'card' | 'feel' | 'bg' | 'goal' | 'scope' | 'barrier' | 'numbers' | 'stop'
-  | 'result' | 'equip' | 'days' | 'save' | 'done'
+export type Step = 'card' | 'bg' | 'goal' | 'numbers' | 'goalweight' | 'pace' | 'checks' | 'result'
+export type Units = 'imperial' | 'metric'
+export type BodyKind = 'waist' | 'fat'
 
+/** Everything the visitor typed. It lives in memory in this tab and is never sent anywhere. */
 export interface QState {
   step: Step
-  flow: Step[]
-  goal: GoalId | null
+  stop: RefusalCode | null
   card: string | null
-  feel: string | null
   bg: string | null
-  scope: string | null
-  barr: string | null
+  goal: GoalId | null
+  units: Units
   sex: 'Male' | 'Female'
-  age: string
-  ft: string
-  inch: string
-  wt: string
+  age: number | null
+  heightIn: number | null
+  weightLb: number | null
   act: Activity
-  lose: number
+  bodyKind: BodyKind
+  waistIn: number | null
+  bodyFatPct: number | null
+  /** null until asked; 'notyet' skips the date */
+  goalWeightLb: number | 'notyet' | null
+  /** positive lb a week, Lose fat only */
+  pace: number | null
   pg: boolean
   ed: boolean
-  eq: string | null
-  days: number
-  email: string
-  consent: boolean
-  stopT: string
-  stopB: string
 }
 
-const CARD_FLOW: Step[] = ['card', 'feel', 'bg', 'goal', 'scope', 'barrier', 'numbers', 'result', 'equip', 'days', 'save', 'done']
-const GOAL_FLOW: Step[] = ['feel', 'bg', 'scope', 'barrier', 'numbers', 'result', 'equip', 'days', 'save', 'done']
+export const initial = (card: string | null = null): QState => ({
+  step: 'card', stop: null, card, bg: null, goal: null, units: 'imperial', sex: 'Female', age: null, heightIn: null,
+  weightLb: null, act: 'light', bodyKind: 'waist', waistIn: null, bodyFatPct: null, goalWeightLb: null, pace: null,
+  pg: false, ed: false,
+})
 
-export function initial(mode: 'cards' | 'goal', goal: GoalId | null): QState {
-  const flow = mode === 'cards' ? CARD_FLOW : GOAL_FLOW
-  return {
-    step: flow[0], flow, goal: mode === 'cards' ? null : goal, card: null, feel: null, bg: null, scope: null, barr: null,
-    sex: 'Male', age: '', ft: '', inch: '', wt: '', act: 'light', lose: 12, pg: false, ed: false, eq: null, days: 3,
-    email: '', consent: false, stopT: '', stopB: '',
-  }
-}
+const goalFromBg = (bg: string | null): GoalId => (bg === 'never' ? 'feel' : bg === 'onoff' ? 'mus' : 'str')
 
-export const hasScope = (q: QState) => q.goal === 'mus' || q.goal === 'str'
-export const live = (q: QState) => q.flow.filter((s) => s !== 'scope' || hasScope(q))
-
-function goalFromBg(bg: string | null): GoalId {
-  return bg === 'never' ? 'feel' : bg === 'onoff' ? 'mus' : 'str'
-}
-
+/** The goal the answers point at; null when the card asks the person to lead (card E). */
 export function predicted(q: QState): GoalId | null {
   const c = CARDS.find((x) => x.id === q.card)
-  if (!c) return q.goal
+  if (!c) return null
   let g = c.g === 'byBg' ? goalFromBg(q.bg) : c.g
   if (c.id === 'C' && q.bg === 'long') g = 'str'
   return g === 'both' ? null : g
 }
+
+/** Lifting history only changes the guess for two cards, so only those two ask it. */
+export const asksLifted = (q: QState): boolean => q.card === 'C' || q.card === 'G'
 
 export function whyLine(q: QState): string {
   const c = CARDS.find((x) => x.id === q.card)
@@ -65,64 +59,105 @@ export function whyLine(q: QState): string {
   return c.why
 }
 
-const heightIn = (q: QState) => (+q.ft || 0) * 12 + (+q.inch || 0)
-export const bmi = (q: QState) => (heightIn(q) > 0 ? (703 * +q.wt) / (heightIn(q) ** 2) : 0)
+export const goalOf = (q: QState): GoalId | null => q.goal ?? predicted(q)
 
-const STOPS: Record<RefusalCode, { t: string; b: string }> = {
-  under_18: { t: 'LyfeX is for adults 18 and over', b: 'Come back when you turn 18. Until then, a doctor or a parent is the right person to set food and training goals.' },
-  pregnancy_or_breastfeeding: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie goals during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },
-  eating_disorder_history: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie goals during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },
-  bmi_unverifiable: { t: 'Add all four numbers', b: 'Age, weight and height start the plan. Go back and fill them in.' },
-  bmi_floor: { t: 'Your weight is already low for your height', b: 'LyfeX does not set a calorie deficit at this weight. Build muscle and Feel better are open to you.' },
-  goal_bmi_floor: { t: 'That goal is below a healthy weight', b: 'LyfeX does not plan a loss that ends under a BMI of 18.5. Go back and pick a smaller amount, or choose another goal.' },
+export function flow(q: QState): Step[] {
+  const g = goalOf(q)
+  return ['card', ...(asksLifted(q) ? ['bg' as const] : []), 'goal', 'numbers',
+    ...(g === 'fat' ? ['goalweight' as const, 'pace' as const] : []), 'checks', 'result']
 }
 
-/** Requested pace for the web path: half a pound a week to lose, none otherwise. */
-const WEB_REQUESTED_LB_WK = -0.5
+const ENGINE_GOAL: Record<GoalId, GoalKey> = { fat: 'lose_fat', mus: 'build_muscle', str: 'get_stronger', feel: 'feel_better' }
 
-/** Safety gates run before any number is shown (engine/gates.ts, parity-tested). Null means numbers may be shown. */
-export function gate(q: QState): { t: string; b: string } | null {
-  const age = +q.age, wt = +q.wt
-  if (!(age > 0 && wt > 0 && heightIn(q) > 0)) return STOPS.bmi_unverifiable
-  const lose = q.goal === 'fat'
+export const KG_PER_LB = 0.45359237
+export const heightCm = (q: QState) => (q.heightIn ?? 0) * 2.54
+
+/** Range the typed goal weight may take: 4 to 60 lb below the current weight (the app's range line). */
+export const LOSE_MIN_LB = 4
+export const LOSE_MAX_LB = 60
+export const goalWeightValid = (q: QState): boolean => {
+  if (q.goalWeightLb === 'notyet') return true
+  if (q.weightLb === null || q.goalWeightLb === null) return false
+  const d = q.weightLb - q.goalWeightLb
+  return d >= LOSE_MIN_LB - 1e-9 && d <= LOSE_MAX_LB + 1e-9
+}
+
+export const paceStops = (q: QState): number[] => lossPaceStops(q.weightLb ?? 0)
+export const defaultStop = (q: QState): number => recommendedLossStop(q.weightLb ?? 0)
+const chosenPace = (q: QState): number => q.pace ?? defaultStop(q)
+
+/** Signed weekly change the engine prices: Lose fat uses the chosen stop, Build muscle gains half a pound, the rest hold. */
+export function signedPace(q: QState): number {
+  const g = goalOf(q)
+  if (g === 'fat') return -chosenPace(q)
+  return defaultPace(g ? ENGINE_GOAL[g] : 'feel_better')
+}
+
+function input(q: QState, withFlags: boolean, pace = signedPace(q)) {
+  const g = goalOf(q) ?? 'feel'
+  return {
+    sex: q.sex, age: q.age ?? 0, weightLb: q.weightLb ?? 0, heightCm: heightCm(q), activity: q.act,
+    goal: ENGINE_GOAL[g], paceLbPerWeek: pace,
+    goalWeightLb: g === 'fat' && typeof q.goalWeightLb === 'number' ? q.goalWeightLb : null,
+    pregnantOrBreastfeeding: withFlags && q.pg, eatingDisorderHistory: withFlags && q.ed,
+  }
+}
+
+/** The first gate that refuses, before any number shows. Without flags until the last step. */
+export function refusal(q: QState, withFlags: boolean): RefusalCode | null {
+  const i = input(q, withFlags)
   const r = checkTargetGates({
-    age, weightLbs: wt, heightCm: heightIn(q) * 2.54,
-    rateLbPerWeek: lose ? WEB_REQUESTED_LB_WK : 0,
-    goalWeightLbs: lose ? wt - q.lose : null,
-    pregnantOrBreastfeeding: q.pg, eatingDisorderHistory: q.ed,
+    age: i.age, weightLbs: i.weightLb, heightCm: i.heightCm, rateLbPerWeek: i.paceLbPerWeek,
+    goalWeightLbs: i.goalWeightLb, pregnantOrBreastfeeding: i.pregnantOrBreastfeeding, eatingDisorderHistory: i.eatingDisorderHistory,
   })
-  return r ? STOPS[r.code] : null
+  return r ? r.code : null
 }
 
-export interface Result {
-  kcal: number
-  protein: number
+/** Calories at a given Lose fat stop, for the pace screen. Null when the engine refuses. */
+export function caloriesAtStop(q: QState, stop: number): { kcal: number; tdee: number } | null {
+  const r = firstNumber(input(q, false, -stop))
+  return r.ok ? { kcal: r.value.calories, tdee: r.value.tdee } : null
+}
+
+export type Direction = 'lose' | 'gain' | 'hold'
+
+export interface Result extends FirstNumber {
+  goal: GoalId
+  direction: Direction
+  usual: number
+  /** only Lose fat with a goal weight */
   band?: DateBand
+  /** month and day of the whole amount, only when it is inside the 16 week horizon */
   date?: string
-  /** month name, only when the goal is beyond the 16-week horizon */
-  allBy?: string
+  /** month name of the whole amount */
+  month?: string
+  loseLb?: number
 }
 
+/** Monday on or after tomorrow: the plan starts then (same rule the site has always used). */
 export function nextMonday(from = new Date()): Date {
   const d = new Date(from.getFullYear(), from.getMonth(), from.getDate())
-  const add = (8 - d.getDay()) % 7 || 7
-  d.setDate(d.getDate() + add)
+  d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7))
   return d
 }
 
-export function result(q: QState, today = new Date()): Result {
-  const wt = +q.wt
-  const heightCm = heightIn(q) * 2.54
-  const lose = q.goal === 'fat'
-  const pace = lose ? Math.abs(webQuizRate(WEB_REQUESTED_LB_WK, wt)[0]) : 0
-  const kcal = firstKcal({ sex: q.sex, age: +q.age, weightLb: wt, heightCm, activity: q.act, signedPaceLbWk: lose ? -pace : 0 })
-  const out: Result = { kcal, protein: Math.round((wt * 0.45359237 * 1.6) / 5) * 5 }
-  if (lose) {
-    out.band = dateBand(q.lose, -pace, wt) ?? undefined
-    const d = nextMonday(today)
-    d.setDate(d.getDate() + (out.band?.weeks ?? 0) * 7)
-    out.date = d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
-    out.allBy = d.toLocaleDateString('en-US', { month: 'long' })
+export function result(q: QState, today = new Date()): Result | null {
+  const g = goalOf(q)
+  if (!g) return null
+  const r = firstNumber(input(q, true))
+  if (!r.ok) return null
+  const v = r.value
+  const out: Result = { ...v, goal: g, usual: v.tdee, direction: v.rate < 0 ? 'lose' : v.rate > 0 ? 'gain' : 'hold' }
+  if (g === 'fat' && typeof q.goalWeightLb === 'number' && q.weightLb !== null) {
+    out.loseLb = Math.round((q.weightLb - q.goalWeightLb) * 10) / 10
+    const band = dateBand(q.weightLb - q.goalWeightLb, v.rate, q.weightLb)
+    if (band) {
+      out.band = band
+      const d = nextMonday(today)
+      d.setDate(d.getDate() + band.weeks * 7)
+      out.date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      out.month = d.toLocaleDateString('en-US', { month: 'long' })
+    }
   }
   return out
 }
