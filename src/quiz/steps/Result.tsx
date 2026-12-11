@@ -89,7 +89,7 @@ export function ResultView({ q, r, onRestart }: { q: QState; r: Result; onRestar
             <li><span>Numbers that follow you</span>Re-checked every week from your own weigh-ins and meals.</li>
             <li><span>One next thing</span>A small change a week, and a Monday verdict on whether it worked.</li>
           </ul>
-          <img className="adds-img" src={appFuel} alt="The food card in the app, with sample values" width={369} height={226} />
+          <img className="adds-img" src={appFuel} alt="The food card in the app, with sample values" width={369} height={222} />
           <p className="qsmall">From the app: the food card for a day, sample values.{PHASE.carryOver ? ` ${PHASE.carryOver}` : ''}</p>
         </div>
       </aside>

@@ -39,7 +39,7 @@ export function Home({ start }: { start: (card: string | null) => void }) {
           <div className="three">
             {THREE.map((t) => (
               <div key={t.n} className="lx-card th">
-                <Shot id={t.img} className="crop" />
+                <Shot id={t.img} className="crop" card />
                 <p className="eyebrow">{t.n}</p>
                 <p className="thx">{t.t}</p>
               </div>

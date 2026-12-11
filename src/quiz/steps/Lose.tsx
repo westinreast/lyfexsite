@@ -1,7 +1,7 @@
 import { KG_PER_LB, LOSE_MAX_LB, LOSE_MIN_LB, caloriesAtStop, defaultStop, goalWeightValid, paceStops } from '../logic'
 import { fmtRate, fmtWeight, num, weightUnit } from '../format'
 import { lossStopNote } from '../../engine'
-import { NumField, Nav } from '../controls'
+import { NumField, Nav, Range } from '../controls'
 import type { StepProps } from './types'
 
 const NOTES = {
@@ -50,8 +50,8 @@ export function PaceStep({ q, set, next, back, head }: StepProps) {
       <p className="qbig" aria-live="polite">{fmtRate(rate, q.units)}</p>
       {cal && <p className="qsub">{num(cal.kcal)} calories a day</p>}
       {Math.abs(rate - rec) < 1e-9 && <p className="rec">Recommended</p>}
-      <input className="nf-range" type="range" aria-label="Pace" aria-valuetext={`${fmtRate(rate, q.units)}${Math.abs(rate - rec) < 1e-9 ? ', recommended' : ''}`}
-        min={0} max={stops.length - 1} step={1} value={idx} onChange={(e) => set({ pace: stops[Number(e.target.value)] })} />
+      <Range label="Pace" valueText={`${fmtRate(rate, q.units)}${Math.abs(rate - rec) < 1e-9 ? ', recommended' : ''}`}
+        min={0} max={stops.length - 1} step={1} value={idx} onChange={(v) => set({ pace: stops[v] })} />
       <div className="nf-ends"><span>Slower</span><span>Faster</span></div>
       {cal && (
         <div className="qgive"><span className="qz-eb">Food a day</span>

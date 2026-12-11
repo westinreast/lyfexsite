@@ -4,7 +4,7 @@ import coach from '../assets/app/g-coach.png'
 import planday from '../assets/app/g-planday-crop.png'
 import onething from '../assets/app/g-onething.png'
 
-// Real app screens (Widgetbook goldens), never redrawn. Cropped by CSS to the part that matters.
+// Real app screens (Widgetbook goldens), never redrawn. Each is shown through a crop window (top, height in image pixels at 369 wide).
 const IMG = { pace, ready, coach, planday, onething }
 export type ShotId = keyof typeof IMG
 export const ALT: Record<ShotId, string> = {
@@ -14,7 +14,19 @@ export const ALT: Record<ShotId, string> = {
   planday: 'The food card for a day in the app, with sample values',
   onething: 'The one next thing card in the app, with a check on whether it worked',
 }
+export const CROP: Record<ShotId, [number, number]> = {
+  pace: [30, 600], ready: [0, 395], coach: [0, 560], planday: [0, 222], onething: [350, 200],
+}
+const W = 369
+const THREE_CROP: Partial<Record<ShotId, [number, number]>> = { ready: [60, 330] }
 
-export function Shot({ id, className = '' }: { id: ShotId; className?: string }) {
-  return <div className={`shot ${className}`.trim()}><img src={IMG[id]} alt={ALT[id]} loading="lazy" decoding="async" width={369} height={905} /></div>
+export function Shot({ id, className = '', card = false }: { id: ShotId; className?: string; card?: boolean }) {
+  const [top, h] = (card && THREE_CROP[id]) || CROP[id]
+  return (
+    <div className={`shot ${className}`.trim()}>
+      <div className="win" style={{ aspectRatio: `${W}/${h}` }}>
+        <img src={IMG[id]} alt={ALT[id]} decoding="async" width={W} height={905} style={{ marginTop: `${(-top / W) * 100}%` }} />
+      </div>
+    </div>
+  )
 }

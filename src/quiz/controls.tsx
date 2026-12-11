@@ -1,5 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react'
 
+/** A slider whose filled part is drawn by --p (percent), so the track is a token colour, not the browser default. */
+export function Range({ label, min, max, step, value, onChange, valueText }: {
+  label: string; min: number; max: number; step: number; value: number; onChange: (v: number) => void; valueText?: string
+}) {
+  const p = max === min ? 0 : ((value - min) / (max - min)) * 100
+  return <input className="nf-range" type="range" aria-label={label} aria-valuetext={valueText} min={min} max={max} step={step} value={value}
+    style={{ '--p': `${p}%` } as CSSProperties} onChange={(e) => onChange(Number(e.target.value))} />
+}
+
 export function Opt({ on, onClick, children, quiet = false, style, check = false }: {
   on: boolean; onClick: () => void; children: ReactNode; quiet?: boolean; style?: CSSProperties; check?: boolean
 }) {
@@ -38,8 +47,7 @@ export function NumField({ id, label, value, min, max, step, unit, mid, onChange
           <span className="u">{unit}</span>
         </span>
       </div>
-      <input className="nf-range" type="range" aria-label={`${label}, slider`} min={min} max={max} step={step} value={Math.min(max, Math.max(min, value ?? mid))}
-        onChange={(e) => onChange(Number(e.target.value))} />
+      <Range label={`${label}, slider`} min={min} max={max} step={step} value={Math.min(max, Math.max(min, value ?? mid))} onChange={onChange} />
       {hint && <span id={`${id}-h`} className="qsmall">{hint}</span>}
     </div>
   )

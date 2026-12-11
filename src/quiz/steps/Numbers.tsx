@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ACT } from '../data'
 import { KG_PER_LB, type QState } from '../logic'
 import { fmtHeight, fmtWeight, weightUnit } from '../format'
-import { NumField, Nav, Opt, Seg } from '../controls'
+import { NumField, Nav, Opt, Range, Seg } from '../controls'
 import type { StepProps } from './types'
 
 const kg = (lb: number) => Math.round(lb * KG_PER_LB * 10) / 10
@@ -64,8 +64,8 @@ export function NumbersStep({ q, set, next, back, head }: StepProps) {
                   onChange={(e) => set({ heightIn: (ft ?? 5) * 12 + Math.min(11, Number(e.target.value || 0)) })} /><span className="u">in</span>
               </span>
             </div>
-            <input className="nf-range" type="range" aria-label="Height, slider" aria-valuetext={q.heightIn === null ? 'Not set' : fmtHeight(q.heightIn, 'imperial')}
-              min={48} max={90} step={1} value={q.heightIn === null ? 67 : Math.round(q.heightIn)} onChange={(e) => set({ heightIn: Number(e.target.value) })} />
+            <Range label="Height, slider" valueText={q.heightIn === null ? 'Not set' : fmtHeight(q.heightIn, 'imperial')}
+              min={48} max={90} step={1} value={q.heightIn === null ? 67 : Math.round(q.heightIn)} onChange={(v) => set({ heightIn: v })} />
           </div>
         )}
       <NumField id="n-w" label="Weight" value={q.weightLb === null ? null : metric ? kg(q.weightLb) : q.weightLb} min={metric ? 36 : 80} max={metric ? 227 : 500} step={metric ? 0.5 : 1}

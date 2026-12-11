@@ -1,0 +1,64 @@
+// Says-vs-does: every sentence the result page prints is built from the result object, and this test reads it back.
+// Also a copy guard: no em-dashes, arrows or glyphs Michroma lacks, and the word "target" stays out of visitor copy.
+import { build } from 'esbuild'
+import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const out = path.join(mkdtempSync(path.join(tmpdir(), 'lyfex-claims-')), 'q.mjs')
+await build({ stdin: { contents: "export * from './src/quiz/logic'; export * from './src/quiz/format'; export * from './src/content'", resolveDir: root, loader: 'ts' },
+  bundle: true, format: 'esm', outfile: out, logLevel: 'error' })
+const Q = await import(pathToFileURL(out).href)
+
+const bad = []
+const ok = (name, cond, detail = '') => { if (!cond) bad.push(`${name} ${detail}`) }
+const num = (x) => Math.round(x).toLocaleString('en-US')
+
+const base = { ...Q.initial('B'), step: 'result', goal: 'fat', sex: 'Female', age: 34, heightIn: 66, weightLb: 182, act: 'light', goalWeightLb: 170, pace: 0.5 }
+const r = Q.result(base, new Date(2026, 11, 11))
+ok('result exists', !!r)
+ok('headline names the kcal', Q.headline(r, 'imperial').includes(`${num(r.calories)} kcal a day`))
+ok('headline names half a pound', Q.headline(r, 'imperial').includes('half a pound'))
+ok('usual line delta is tdee minus calories', Q.usualLine(r).includes(`About ${num(r.usual - r.calories)} less than your usual ${num(r.usual)}`), Q.usualLine(r))
+const dl = Q.dateLine(r, 'imperial')
+ok('date line says 8 lb by week 16', dl.includes(`about ${r.band.reachableLbByWeek16} lb by week 16`) && r.band.reachableLbByWeek16 === 8, dl)
+ok('date line says give or take 4 weeks', dl.includes('give or take 4 weeks'), dl)
+ok('date line names May', dl.includes('by about May'), dl)
+ok('the four example numbers', [r.calories, r.protein, r.carbs, r.fat].join() === '1871,182,146,62', [r.calories, r.protein, r.carbs, r.fat].join())
+// 12 lb at 1.5 lb a week is 8 weeks: a dated line, inside the horizon, plus or minus 2 weeks
+const fast = Q.result({ ...base, pace: 1.5 }, new Date(2026, 11, 11))
+ok('fast pace dated line', /^At 1\.5 lb a week, about [A-Z][a-z]{2} \d+, give or take 2 weeks\.$/.test(Q.dateLine(fast, 'imperial')), Q.dateLine(fast, 'imperial'))
+ok('fast pace uses fewer calories', fast.calories < r.calories)
+// "Answer six questions": the Lose fat path through a plain card asks exactly six.
+ok('six questions on the Lose fat path', Q.flow({ ...Q.initial('B') }).filter((s) => s !== 'result').length === 6)
+ok('four questions for Build muscle (card C asks lifted: five)', Q.flow({ ...Q.initial('S') }).filter((s) => s !== 'result').length === 4)
+// A refused person gets no number.
+ok('minor is refused', Q.refusal({ ...base, age: 17 }, false) === 'under_18')
+ok('pregnancy flag is refused', Q.refusal({ ...base, pg: true }, true) === 'pregnancy_or_breastfeeding')
+ok('no result for a minor', Q.result({ ...base, age: 17 }) === null)
+// The waitlist strings flip with one switch and carry-over stays off.
+ok('carry over off', Q.CARRY_OVER_READY === false && Q.PHASE.carryOver === '')
+ok('waitlist consent never mentions the app carrying answers', !/carry|come with you/i.test(Q.PHASE.consent))
+
+function files(dir) {
+  return readdirSync(dir).flatMap((f) => {
+    const p = path.join(dir, f)
+    return statSync(p).isDirectory() ? files(p) : /\.(ts|tsx|css)$/.test(f) ? [p] : []
+  })
+}
+for (const f of files(path.join(root, 'src'))) {
+  const t = readFileSync(f, 'utf8')
+  const rel = path.relative(root, f)
+  if (/(content\.ts|quiz\/|Home\.tsx|Pricing\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) ok(`no em dash, arrow or missing glyph in ${rel}`, !/[\u2014\u2013\u2192\u2191\u2193\u2713\u2605\u25cf\u03c3\u2082]/.test(t))
+  if (/(content\.ts|quiz\/|Home\.tsx|Pricing\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) {
+    ok(`no "target" in visitor copy in ${rel}`, !/\btargets? (?!=)/i.test(t.replace(/e\.target\.value|target="_blank"/g, '')), (t.match(/.{20}\btargets? .{10}/i) || [''])[0])
+    ok(`no exclamation mark in ${rel}`, !/['"`>][^'"`<{}]*\w!['"`<]/.test(t))
+  }
+}
+ok('no bold above 400 in css', !/font-weight:\s*(5|6|7|8|9)\d\d|font-weight:\s*bold/.test(readFileSync(path.join(root, 'src/styles/site.css'), 'utf8')))
+
+console.log(`claims: ${bad.length ? bad.length + ' failed' : 'all passed'}`)
+bad.forEach((b) => console.log('FAIL', b))
+process.exit(bad.length ? 1 : 0)
