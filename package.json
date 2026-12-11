@@ -3,11 +3,12 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "LyfeX marketing site — Aurora-styled, with a client-side Playable Engine (no LLM).",
+  "description": "LyfeX marketing site \u2014 Aurora-styled, with a client-side Playable Engine (no LLM).",
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node tests/parity.test.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.11.0",
@@ -22,6 +23,7 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11"
+    "vite": "^5.4.11",
+    "esbuild": "^0.21.5"
   }
 }

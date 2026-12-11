@@ -11,8 +11,7 @@ export const KG_PER_LB = 0.45359237
 export const KCAL_PER_LB = 3500.0 // _KCAL_PER_LB
 export const KCAL_PER_KG = 7700.0 // _KCAL_PER_KG — energy density of bodyweight
 
-// Safety pace caps (acute.py): loss = max(2 lb/wk, 1% BW); gain = min(1 lb/wk, 0.5% BW)
-export const SAFE_LOSS_FLAT_LB = 2.0
+// Safety pace caps (nutrition/pace.py): loss = 1% BW rounded to 0.1 lb; gain = min(1 lb/wk, 0.5% BW)
 export const SAFE_LOSS_PCT_BW = 0.01
 export const SAFE_GAIN_FLAT_LB = 1.0
 export const SAFE_GAIN_PCT_BW = 0.005

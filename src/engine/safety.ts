@@ -1,10 +1,11 @@
 // Safety pace caps — ported 1:1 from acute.py
-//   loss ceiling  = max(2 lb/wk, 1% bodyweight/wk)
+//   loss ceiling  = 1% bodyweight/wk, rounded to 0.1 lb (nutrition/pace.py max_safe_rate_lb_per_week;
+//                   Westin 2026-12-10, no 2 lb floor; 1 lb/wk when the weight is unknown)
 //   gain ceiling  = min(1 lb/wk, 0.5% bodyweight/wk)   (biological asymmetry)
 import {
+  pyRound,
   SAFE_GAIN_FLAT_LB,
   SAFE_GAIN_PCT_BW,
-  SAFE_LOSS_FLAT_LB,
   SAFE_LOSS_PCT_BW,
   type Direction,
 } from './constants'
@@ -15,7 +16,14 @@ export function safetyMaxPace(bodyweightLb: number, direction: Direction): numbe
   if (direction === 'gain') {
     return bw > 0 ? Math.min(SAFE_GAIN_FLAT_LB, SAFE_GAIN_PCT_BW * bw) : SAFE_GAIN_FLAT_LB
   }
-  return Math.max(SAFE_LOSS_FLAT_LB, SAFE_LOSS_PCT_BW * bw)
+  if (bw <= 0) return 1.0
+  return roundTenth(SAFE_LOSS_PCT_BW * bw)
+}
+
+/** Python round(x, 1): exact quarter ties go to the even tenth, everything else to the nearest tenth. */
+function roundTenth(x: number): number {
+  if (Number.isInteger(x * 4) && !Number.isInteger(x * 2)) return pyRound(x * 10) / 10
+  return Number(x.toFixed(1))
 }
 
 export interface ClampResult {
