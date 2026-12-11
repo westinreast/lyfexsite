@@ -28,7 +28,7 @@ export const DIRECTION_LINE: Record<Direction, string> = {
 /** The headline, built from the result object so the sentence cannot drift from the numbers. */
 export function headline(r: Result, u: Units): string {
   if (r.direction === 'lose') return `At ${num(r.calories)} kcal a day, the math says ${ratePhrase(-r.rate, u)} a week.`
-  return `At ${num(r.calories)} kcal a day. ${DIRECTION_LINE[r.direction]}`
+  return `At ${num(r.calories)} kcal a day.`
 }
 
 /** "About 250 less than your usual 2,121." Only when the number differs from the usual by 10 kcal or more. */

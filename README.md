@@ -44,3 +44,10 @@ npm run preview  # serve the production build locally
 - **Build output directory:** `dist` (resolves to `web/dist`)
 - **Framework preset:** Vite (or "None" — the build command above is all that's needed)
 - Node version: 18+ (24 used in dev). Set `NODE_VERSION=20` in Pages env vars if needed.
+
+## Site v2 (Dec 11, 2026)
+
+- Home: quiz on top, product below. Pages: `#/` and `#/pricing` (hash routes, static host).
+- `src/content.ts` holds the three switches: `LAUNCH_PHASE` ('waitlist' or 'open_beta'), `CARRY_OVER_READY` and `EMAIL_NUMBERS_READY` (both false until the backend exists).
+- The numbers are computed in the browser by `src/engine` (`firstNumber.ts`), held to the Python owner by `npm test` against `tests/fixtures/vectors.json` (source commit in `tests/fixtures/README.md`).
+- Email goes through `saveQuiz(email, answers, result)` in `src/quiz/save.ts`. Today it sends the email only; answers are not sent anywhere.
