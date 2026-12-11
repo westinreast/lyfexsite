@@ -5,10 +5,17 @@ import { PLAN_PRICES } from './prices'
 export type LaunchPhase = 'waitlist' | 'open_beta'
 export const LAUNCH_PHASE: LaunchPhase = 'waitlist'
 
-/** No line says answers carry into the app until the backend (web_quiz_hold) exists. */
+/**
+ * No line says answers carry into the app until the backend (web_quiz_hold) exists.
+ * Stays false in the commit that adds the backend. The main session flips it, with EMAIL_NUMBERS_READY and the
+ * WEB_QUIZ_CARRY_OVER secret, after the cloud steps (migration, function deploys, one real test mail) are done.
+ */
 export const CARRY_OVER_READY = false
 
-/** No line says the numbers are emailed until a sender exists. Flip with the backend, same commit. */
+/**
+ * No line says the numbers are emailed until a sender exists. Stays false until the main session flips it with
+ * CARRY_OVER_READY after the cloud steps; saveQuiz keeps using the plain waitlist while either flag is false.
+ */
 export const EMAIL_NUMBERS_READY = false
 
 export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lyfex.lyfex'
@@ -92,10 +99,12 @@ export const PHASE = {
   doneLine: (email: string) => wait
     ? `${email} is saved. We email you once when LyfeX opens on Android. Your numbers stay on this page.`
     : `${email} is saved. The open beta is on Google Play. Your numbers stay on this page.`,
+  /** Shown when the answers are saved but the mail is delayed (the hourly web mail budget is spent). */
+  deferredLine: (email: string) => `${email} is saved. The email is delayed. Your numbers stay on this page. When you sign up in the app, it will verify your email the normal way.`,
   doneButton: wait ? 'See the plans' : 'Join the open beta on Google Play',
   doneNote: wait ? `Coming to Google Play: ${STORE_TITLE}. Android first.` : 'Android only for now.',
   footerStore: wait ? `Coming to Google Play: ${STORE_TITLE}. Android first.` : `On Google Play: ${STORE_TITLE}. Android first.`,
-  /** Empty until CARRY_OVER_READY. */
+  /** Empty until CARRY_OVER_READY. The same wording the plan email carries. */
   carryOver: CARRY_OVER_READY ? 'Use this email in the app and your answers come with you.' : '',
   homeProof: wait ? 'Free to start. Android first. Works with Health Connect.' : 'Free to start. Open beta on Google Play.',
 }

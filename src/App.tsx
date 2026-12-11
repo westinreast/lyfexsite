@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Home } from './Home'
+import { Plan } from './Plan'
 import { Pricing } from './Pricing'
 import { Quiz } from './quiz/Quiz'
 
 interface Run { card: string | null; n: number }
-const route = () => (window.location.hash.startsWith('#/pricing') ? 'pricing' : 'home')
+const route = () => (window.location.hash.startsWith('#/pricing') ? 'pricing' : window.location.hash.startsWith('#/plan/') ? 'plan' : 'home')
 
 export default function App() {
   const [run, setRun] = useState<Run | null>(null)
@@ -16,5 +17,6 @@ export default function App() {
   }, [])
   const start = (card: string | null) => setRun({ card, n: Date.now() })
   if (run) return <Quiz key={run.n} card={run.card} onExit={() => setRun(null)} />
+  if (page === 'plan') return <Plan />
   return page === 'pricing' ? <Pricing start={start} /> : <Home start={start} />
 }

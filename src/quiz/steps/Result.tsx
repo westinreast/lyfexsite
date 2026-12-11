@@ -29,6 +29,7 @@ function Numbers({ r }: { r: Result }) {
 function Save({ q, r }: { q: QState; r: Result }) {
   const [email, setEmail] = useState('')
   const [ok, setOk] = useState(false)
+  const [late, setLate] = useState(false)
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -38,7 +39,7 @@ function Save({ q, r }: { q: QState; r: Result }) {
       <div className="lx-card save done" role="status">
         <p className="qz-eb">{PHASE.doneEyebrow}</p>
         <h2 className="qz-t">{PHASE.doneTitle}</h2>
-        <p className="qsub">{PHASE.doneLine(email.trim())}</p>
+        <p className="qsub">{late ? PHASE.deferredLine(email.trim()) : PHASE.doneLine(email.trim())}</p>
         {LAUNCH_PHASE === 'open_beta'
           ? <a className="lx-gel btn" href={PLAY_URL}>{PHASE.doneButton}</a>
           : <a className="lx-outline btn" href="#/pricing">{PHASE.doneButton}</a>}
@@ -53,7 +54,7 @@ function Save({ q, r }: { q: QState; r: Result }) {
       setBusy(true); setFailed(false)
       const done = await saveQuiz(email, q, r)
       setBusy(false)
-      if (done) setOk(true); else setFailed(true)
+      if (done !== 'failed') { setLate(done === 'deferred'); setOk(true) } else setFailed(true)
     }}>
       <h2 className="qz-t">{PHASE.saveTitle}</h2>
       <div className="qfield"><label htmlFor="q-email">Email</label>
