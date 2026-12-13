@@ -51,3 +51,9 @@ npm run preview  # serve the production build locally
 - `src/content.ts` holds the three switches: `LAUNCH_PHASE` ('waitlist' or 'open_beta'), `CARRY_OVER_READY` and `EMAIL_NUMBERS_READY` (both false until the backend exists).
 - The numbers are computed in the browser by `src/engine` (`firstNumber.ts`), held to the Python owner by `npm test` against `tests/fixtures/vectors.json` (source commit in `tests/fixtures/README.md`).
 - Email goes through `saveQuiz(email, answers, result)` in `src/quiz/save.ts`. Today it sends the email only; answers are not sent anywhere.
+
+## Hosting and URLs (Dec 12, 2026)
+
+- lyfex.ai is Cloudflare Pages, built with the default base `/` (verified: the live bundle equals `main` built with no flags). The GitHub Pages workflow builds with `--base=/lyfexsite/` for westinreast.github.io/lyfexsite/.
+- `/support/` and `/delete-account/` are real files (also `#/support`, `#/delete-account`). `404.html` is written only under a sub-path base, so Cloudflare keeps its single-page fallback for `/saved` and `/app/claim`.
+- Legal pages live in separate repos: westinreast.github.io/lyfexprivacy/ (privacy, terms.html) and westinreast.github.io/deleteyouraccount/. The Play listing points there, not here.

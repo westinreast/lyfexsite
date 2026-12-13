@@ -2,7 +2,7 @@
 export function Lockup({ className = '' }: { className?: string }) {
   return (
     <span className={`lockup ${className}`.trim()}>
-      <img alt="" src="./crest.svg" />
+      <img alt="" src={`${import.meta.env.BASE_URL}crest.svg`} />
       <span>LYFE<span className="x">X</span></span>
     </span>
   )

@@ -28,6 +28,7 @@ export const SAVES_ANSWERS = CARRY_OVER_READY && EMAIL_NUMBERS_READY
 export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lyfex.lyfex'
 export const PRIVACY_URL = 'https://westinreast.github.io/lyfexprivacy/'
 export const TERMS_URL = 'https://westinreast.github.io/lyfexprivacy/terms.html'
+export const SUPPORT_EMAIL = 'westinreast@lyfex.ai'
 export const STORE_TITLE = 'LyfeX: Health Coach'
 export const TAGLINE = 'Know the next thing.'
 export const PURPOSE = 'LyfeX exists so anyone trying to change their body knows the next right step and never has to guess again.'

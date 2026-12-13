@@ -9,9 +9,9 @@
       name="description"
       content="Your calories and macros in one minute. Answer six questions and see your calories, protein, carbs and fat. Android first."
     />
-    <!-- relative hrefs so the same build works at / (dev) and /lyfexsite/ (Pages) -->
-    <link rel="icon" type="image/svg+xml" href="./crest.svg" />
-    <link rel="apple-touch-icon" href="./icon.png" />
+    <!-- root-relative: Vite prefixes the build base, so deep paths like /support/ load the same files -->
+    <link rel="icon" type="image/svg+xml" href="/crest.svg" />
+    <link rel="apple-touch-icon" href="/icon.png" />
     <meta property="og:title" content="LyfeX: Know the next thing." />
     <meta
       property="og:description"
@@ -20,8 +20,8 @@
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://westinreast.github.io/lyfexsite/icon.png" />
     <meta name="twitter:card" content="summary" />
-    <link rel="preload" href="./fonts/michroma.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./fonts/goldman.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/goldman.woff2" as="font" type="font/woff2" crossorigin />
     <title>LyfeX: Know the next thing.</title>
   </head>
   <body>
