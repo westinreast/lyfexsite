@@ -3,10 +3,10 @@ import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-// Real files for the two plain-URL pages, so /support and /delete-account answer 200 on any static host.
+// Real file for the plain-URL page /support (answers 200 on any static host). /delete-account/ is a verbatim static page in public/ (a copy here would overwrite it).
 // 404.html (GitHub Pages deep-link fallback) is written only under a sub-path base: on Cloudflare Pages a top-level
 // 404.html would switch off the single-page fallback that /saved and /app/claim rely on today.
-const PAGES = ['support', 'delete-account']
+const PAGES = ['support']
 const staticPages = (): Plugin => {
   let base = '/'
   let out = 'dist'

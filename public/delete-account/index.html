@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delete Your LyfeX Account</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d0d0d;
+      color: #e8e8e8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      padding: 48px 40px;
+    }
+
+    .logo {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      margin-bottom: 32px;
+    }
+
+    .logo span {
+      color: #a78bfa;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: #888;
+      line-height: 1.6;
+      margin-bottom: 36px;
+    }
+
+    .method {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .method-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #a78bfa;
+      background: rgba(167, 139, 250, 0.12);
+      border-radius: 6px;
+      padding: 3px 10px;
+      margin-bottom: 12px;
+    }
+
+    .method h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .method p {
+      font-size: 14px;
+      color: #888;
+      line-height: 1.6;
+    }
+
+    .steps {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .steps li {
+      font-size: 14px;
+      color: #aaa;
+      padding: 4px 0;
+      padding-left: 20px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      counter-increment: step;
+      position: absolute;
+      left: 0;
+      color: #a78bfa;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .steps { counter-reset: step; }
+
+    .email-btn {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 20px;
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      color: #a78bfa;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .email-btn:hover {
+      background: rgba(167, 139, 250, 0.2);
+    }
+
+    .data-section {
+      margin-top: 36px;
+      padding-top: 28px;
+      border-top: 1px solid #2a2a2a;
+    }
+
+    .data-section h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .data-item {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .data-item .label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .data-item .value {
+      font-size: 13px;
+      color: #ccc;
+    }
+
+    .deleted { color: #f87171; }
+    .retained { color: #facc15; }
+
+    .footer {
+      margin-top: 28px;
+      font-size: 12px;
+      color: #444;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 32px 24px; }
+      .data-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">Lyfe<span>X</span></div>
+
+    <h1>Delete Your Account</h1>
+    <p class="subtitle">
+      You can delete your LyfeX account and all associated data at any time.
+      Choose one of the options below.
+    </p>
+
+    <div class="method">
+      <div class="method-badge">Fastest</div>
+      <h2>Delete from inside the app</h2>
+      <p>Open the LyfeX app and follow these steps:</p>
+      <ol class="steps">
+        <li>Go to your <strong>Profile</strong></li>
+        <li>Tap <strong>Settings</strong></li>
+        <li>Tap <strong>Delete Account</strong></li>
+        <li>Confirm deletion — your account is removed immediately</li>
+      </ol>
+    </div>
+
+    <div class="method">
+      <div class="method-badge">No app access</div>
+      <h2>Request deletion by email</h2>
+      <p>
+        If you no longer have access to the app, email us and we'll delete
+        your account within <strong>30 days</strong>.
+      </p>
+      <a class="email-btn" href="mailto:westinreast@lyfex.ai?subject=Account%20Deletion%20Request&body=Please%20delete%20my%20LyfeX%20account%20and%20all%20associated%20data.%0A%0AEmail%20address%20associated%20with%20my%20account%3A%20">
+        Email westinreast@lyfex.ai
+      </a>
+    </div>
+
+    <div class="data-section">
+      <h3>What happens to your data</h3>
+      <div class="data-grid">
+        <div class="data-item">
+          <div class="label deleted">Permanently deleted</div>
+          <div class="value">Account &amp; login credentials</div>
+        </div>
+        <div class="data-item">
+          <div class="label deleted">Permanently deleted</div>
+          <div class="value">Workout history &amp; programs</div>
+        </div>
+        <div class="data-item">
+          <div class="label deleted">Permanently deleted</div>
+          <div class="value">Profile &amp; personal info</div>
+        </div>
+        <div class="data-item">
+          <div class="label retained">Retained up to 90 days</div>
+          <div class="value">Anonymized usage logs (fraud &amp; legal compliance)</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer">
+      LyfeX &mdash; Questions? Email
+      <a href="mailto:westinreast@lyfex.ai" style="color:#a78bfa; text-decoration:none;">westinreast@lyfex.ai</a>
+    </p>
+  </div>
+</body>
+</html>
