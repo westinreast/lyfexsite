@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(mkdtempSync(path.join(tmpdir(), 'lyfex-claims-')), 'q.mjs')
-await build({ stdin: { contents: "export * from './src/quiz/logic'; export * from './src/quiz/format'; export * from './src/content'", resolveDir: root, loader: 'ts' },
+await build({ stdin: { contents: "export * from './src/quiz/logic'; export * from './src/quiz/format'; export * from './src/content'; export * from './src/quiz/data'", resolveDir: root, loader: 'ts' },
   bundle: true, format: 'esm', outfile: out, logLevel: 'error' })
 const Q = await import(pathToFileURL(out).href)
 
@@ -33,7 +33,19 @@ ok('fast pace dated line', /^At 1\.5 lb a week, about [A-Z][a-z]{2} \d+, give or
 ok('fast pace uses fewer calories', fast.calories < r.calories)
 // "Answer six questions": the Lose fat path through a plain card asks exactly six.
 ok('six questions on the Lose fat path', Q.flow({ ...Q.initial('B') }).filter((s) => s !== 'result').length === 6)
-ok('four questions for Build muscle (card C asks lifted: five)', Q.flow({ ...Q.initial('S') }).filter((s) => s !== 'result').length === 4)
+ok('four questions for Build muscle (card C asks lifted: five)', Q.flow({ ...Q.initial('D') }).filter((s) => s !== 'result').length === 4)
+// Question one: five cards, Westin 2026-12-23, the app's words in the app's order.
+ok('question one shows exactly the five cards, in order', JSON.stringify(Q.CARDS.map((c) => [c.id, c.t])) === JSON.stringify([
+  ['A', "I want to feel better in my own body. I'm tired and I don't know why."],
+  ['B', 'I want to lose weight and keep it off.'],
+  ['C', 'I want to build muscle I can see.'],
+  ['D', 'I want to get stronger.'],
+  ['E', 'I want to lose fat and build muscle at the same time.'],
+]), JSON.stringify(Q.CARDS.map((c) => c.id)))
+ok('card goals', Q.CARDS.map((c) => Q.predicted({ ...Q.initial(c.id) })).join() === 'feel,fat,mus,str,')
+ok('card C flips to get stronger at steady 3+ years', Q.predicted({ ...Q.initial('C'), bg: 'long' }) === 'str')
+ok('only card C asks the lifting background', Q.CARDS.filter((c) => Q.asksLifted(Q.initial(c.id))).map((c) => c.id).join() === 'C')
+ok('retired cards are gone', ['G', 'S', 'L'].every((id) => !Q.CARDS.some((c) => c.id === id)))
 // A refused person gets no number.
 ok('minor is refused', Q.refusal({ ...base, age: 17 }, false) === 'under_18')
 ok('pregnancy flag is refused', Q.refusal({ ...base, pg: true }, true) === 'pregnancy_or_breastfeeding')

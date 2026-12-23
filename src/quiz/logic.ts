@@ -38,19 +38,16 @@ export const initial = (card: string | null = null): QState => ({
   pg: false, ed: false,
 })
 
-const goalFromBg = (bg: string | null): GoalId => (bg === 'never' ? 'feel' : bg === 'onoff' ? 'mus' : 'str')
-
 /** The goal the answers point at; null when the card asks the person to lead (card E). */
 export function predicted(q: QState): GoalId | null {
   const c = CARDS.find((x) => x.id === q.card)
   if (!c) return null
-  let g = c.g === 'byBg' ? goalFromBg(q.bg) : c.g
-  if (c.id === 'C' && q.bg === 'long') g = 'str'
+  const g = c.id === 'C' && q.bg === 'long' ? 'str' : c.g
   return g === 'both' ? null : g
 }
 
-/** Lifting history only changes the guess for two cards, so only those two ask it. */
-export const asksLifted = (q: QState): boolean => q.card === 'C' || q.card === 'G'
+/** Lifting history only changes the guess for card C, so only C asks it. */
+export const asksLifted = (q: QState): boolean => q.card === 'C'
 
 export function whyLine(q: QState): string {
   const c = CARDS.find((x) => x.id === q.card)

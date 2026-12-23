@@ -12,7 +12,7 @@ export function CardStep({ q, set, next, back, head, count }: StepProps) {
       <h2 className="qz-t" tabIndex={-1} ref={head}>Which sounds most like you?</h2>
       <div className="qz-opts">
         {CARDS.map((x) => (
-          <Opt key={x.id} check quiet={x.id === 'S' || x.id === 'L'} on={q.card === x.id} onClick={() => set({ card: x.id, goal: null, bg: null })}>{x.t}</Opt>
+          <Opt key={x.id} check on={q.card === x.id} onClick={() => set({ card: x.id, goal: null, bg: null })}>{x.t}</Opt>
         ))}
       </div>
       {c && <p className="qgive">{c.r || c.why}</p>}
