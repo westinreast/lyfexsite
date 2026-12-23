@@ -23,7 +23,7 @@ const GOAL: Record<string, string> = { fat: 'lose_fat', mus: 'build_muscle', str
 /** The answers the backend allowlists (schema 2). Never the pregnancy or eating-disorder checks: a refused visitor is not saved. */
 export function answersOf(q: QState): Record<string, string | number> {
   const a: Record<string, string | number> = {
-    card: q.card ?? 'S', sex: q.sex === 'Male' ? 'male' : 'female', age: q.age ?? 0,
+    card: q.card ?? 'D', sex: q.sex === 'Male' ? 'male' : 'female', age: q.age ?? 0,
     height_cm: Math.round((q.heightIn ?? 0) * 2.54 * 10) / 10, weight_lbs: q.weightLb ?? 0, activity_level: q.act,
     goal: GOAL[q.goal ?? ''] ?? 'feel_better',
   }

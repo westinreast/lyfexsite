@@ -9,7 +9,7 @@ export function QuizCard({ start }: { start: (card: string) => void }) {
       <h2 className="qz-t">Which sounds most like you?</h2>
       <div className="qz-opts">
         {CARDS.map((c) => (
-          <button key={c.id} className={`qo chk${c.id === 'S' || c.id === 'L' ? ' quiet' : ''}`} type="button" aria-pressed="false" onClick={() => start(c.id)}>
+          <button key={c.id} className="qo chk" type="button" aria-pressed="false" onClick={() => start(c.id)}>
             <i className="dot" aria-hidden="true" /><span>{c.t}</span>
           </button>
         ))}
