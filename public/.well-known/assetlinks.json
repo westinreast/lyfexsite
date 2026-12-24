@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.lyfex.lyfex",
+      "sha256_cert_fingerprints": [
+        "D2:CA:86:A0:C3:C4:2B:3B:A8:41:4B:B2:B2:2B:A3:88:47:62:8D:E7:BC:5F:D1:61:47:5E:DE:22:12:B0:46:29"
+      ]
+    }
+  }
+]

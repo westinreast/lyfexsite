@@ -8,7 +8,7 @@ export type Step = 'card' | 'bg' | 'goal' | 'numbers' | 'goalweight' | 'pace' | 
 export type Units = 'imperial' | 'metric'
 export type BodyKind = 'waist' | 'fat'
 
-/** Everything the visitor typed. It lives in memory in this tab and is never sent anywhere. */
+/** Everything the visitor typed. It lives in memory in this tab until the visitor saves it with an email (quiz/save.ts). */
 export interface QState {
   step: Step
   stop: RefusalCode | null

@@ -45,7 +45,10 @@ export function resultOf(q: QState, r: Result) {
 }
 
 function turnstileToken(): Promise<string> {
-  return new Promise((resolve) => {
+  return new Promise((done) => {
+    // One answer, and never a hang: a blocked or stuck check ends as "failed" with a Try again, not a dead button.
+    const timer = setTimeout(() => done(''), 15000)
+    const resolve = (t: string) => { clearTimeout(timer); done(t) }
     if (!TURNSTILE_KEY) return resolve('')
     const w = window as unknown as { turnstile?: { render: (el: HTMLElement, o: object) => void } }
     const run = () => {

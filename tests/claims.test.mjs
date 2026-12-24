@@ -51,16 +51,19 @@ ok('minor is refused', Q.refusal({ ...base, age: 17 }, false) === 'under_18')
 ok('pregnancy flag is refused', Q.refusal({ ...base, pg: true }, true) === 'pregnancy_or_breastfeeding')
 ok('no result for a minor', Q.result({ ...base, age: 17 }) === null)
 // The waitlist strings flip with one switch and carry-over stays off.
-ok('carry over off', Q.CARRY_OVER_READY === false && Q.PHASE.carryOver === '')
-ok('waitlist consent never mentions the app carrying answers', !/carry|come with you/i.test(Q.PHASE.consent))
+ok('carry over on, and the page says so', Q.CARRY_OVER_READY === true && /come with you/.test(Q.PHASE.carryOver))
+// A live save needs both public settings; without them the page would promise saving and only join the waitlist.
+const env = readFileSync(path.join(root, '.env.production'), 'utf8')
+ok('save address is set', /^VITE_WEB_QUIZ_SAVE_URL=https:\/\/\S+\/web-quiz-save$/m.test(env))
+ok('Turnstile site key is set', /^VITE_TURNSTILE_SITE_KEY=0x\S+$/m.test(env))
 
 // What the page says about saving follows the same readiness flags as what saveQuiz does. Build content twice:
-// as shipped (both flags false) and with both flipped, and read every saving sentence from each.
-const flipped = path.join(mkdtempSync(path.join(tmpdir(), 'lyfex-claims-on-')), 'c.mjs')
+// as shipped (both flags true) and with both off, and read every saving sentence from each.
+const flipped = path.join(mkdtempSync(path.join(tmpdir(), 'lyfex-claims-off-')), 'c.mjs')
 await build({ stdin: { contents: "export * from './src/content'", resolveDir: root, loader: 'ts' }, bundle: true, format: 'esm', outfile: flipped, logLevel: 'error',
-  plugins: [{ name: 'flip', setup(b) { b.onLoad({ filter: /content\.ts$/ }, (a) => ({ loader: 'ts', contents: readFileSync(a.path, 'utf8').replace('CARRY_OVER_READY = false', 'CARRY_OVER_READY = true').replace('EMAIL_NUMBERS_READY = false', 'EMAIL_NUMBERS_READY = true') })) } }] })
-const On = await import(pathToFileURL(flipped).href)
-const Off = Q
+  plugins: [{ name: 'flip', setup(b) { b.onLoad({ filter: /content\.ts$/ }, (a) => ({ loader: 'ts', contents: readFileSync(a.path, 'utf8').replace('CARRY_OVER_READY = true', 'CARRY_OVER_READY = false').replace('EMAIL_NUMBERS_READY = true', 'EMAIL_NUMBERS_READY = false') })) } }] })
+const Off = await import(pathToFileURL(flipped).href)
+const On = Q
 const saysEmailOnly = (t) => /only my email is saved|answers stay in this browser|answers are only in this browser/i.test(t)
 const lines = (C) => [C.HERO.small, C.STEPS[0].s, C.PHASE.consent, C.PHASE.browserNote]
 ok('before the backend: every line says only the email is saved or the answers stay in the browser', Off.SAVES_ANSWERS === false && lines(Off).every(saysEmailOnly), lines(Off).join(' | '))

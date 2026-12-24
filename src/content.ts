@@ -10,13 +10,13 @@ export const LAUNCH_PHASE: LaunchPhase = 'waitlist'
  * Stays false in the commit that adds the backend. The main session flips it, with EMAIL_NUMBERS_READY and the
  * WEB_QUIZ_CARRY_OVER secret, after the cloud steps (migration, function deploys, one real test mail) are done.
  */
-export const CARRY_OVER_READY = false
+export const CARRY_OVER_READY = true
 
 /**
  * No line says the numbers are emailed until a sender exists. Stays false until the main session flips it with
  * CARRY_OVER_READY after the cloud steps; saveQuiz keeps using the plain waitlist while either flag is false.
  */
-export const EMAIL_NUMBERS_READY = false
+export const EMAIL_NUMBERS_READY = true
 
 /**
  * The backend is live only when BOTH switches are on: saveQuiz (quiz/save.ts) sends the answers and the numbers to
