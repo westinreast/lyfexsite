@@ -28,7 +28,8 @@ const staticPages = (): Plugin => {
 // Dev keeps none: Vite's HMR preamble is an inline script.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://challenges.cloudflare.com",
+  "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",

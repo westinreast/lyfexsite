@@ -55,6 +55,8 @@ ok('carry over on, and the page says so', Q.CARRY_OVER_READY === true && /come w
 // A live save needs both public settings; without them the page would promise saving and only join the waitlist.
 const env = readFileSync(path.join(root, '.env.production'), 'utf8')
 ok('save address is set', /^VITE_WEB_QUIZ_SAVE_URL=https:\/\/\S+\/web-quiz-save$/m.test(env))
+const viteCfg = readFileSync(path.join(root, 'vite.config.ts'), 'utf8')
+ok('the page rules let the bot check load', /script-src 'self' https:\/\/challenges\.cloudflare\.com/.test(viteCfg) && /frame-src https:\/\/challenges\.cloudflare\.com/.test(viteCfg))
 ok('Turnstile site key is set', /^VITE_TURNSTILE_SITE_KEY=0x\S+$/m.test(env))
 
 // What the page says about saving follows the same readiness flags as what saveQuiz does. Build content twice:
