@@ -109,13 +109,13 @@ export const PHASE = {
   doneTitle: wait ? 'You are on the list.' : 'Check your inbox.',
   doneLine: (email: string) => wait
     ? `${email} is saved. We email you once when LyfeX opens on Android. Your numbers stay on this page.`
-    : `We sent your plan code to ${email}. Get the app, sign up with this email and enter the code. It confirms your email and brings your answers with you.`,
+    : `We sent an email to ${email}. New to LyfeX: your plan code is in it. Sign up in the app with this email and enter the code. It confirms your email and brings your answers with you. Already have an account: sign in.`,
   /** Shown when the answers are saved but the mail is delayed (the hourly web mail budget is spent). */
-  deferredLine: (email: string) => `${email} is saved. The email is delayed. Your numbers stay on this page. When you sign up in the app, it will verify your email the normal way.`,
+  deferredLine: (email: string) => `The email to ${email} is delayed. Your numbers stay on this page. You can sign up in the app now, and it will verify your email the normal way.`,
   doneButton: wait ? 'See the plans' : 'Get LyfeX on Google Play',
   doneNote: wait ? `Coming to Google Play: ${STORE_TITLE}. Android first.` : 'No email after a few minutes? Check spam. Android only for now.',
   footerStore: wait ? `Coming to Google Play: ${STORE_TITLE}. Android first.` : `On Google Play: ${STORE_TITLE}. Android first.`,
   /** Empty until CARRY_OVER_READY. The same wording the plan email carries. */
-  carryOver: CARRY_OVER_READY ? 'Use this email in the app and your answers come with you.' : '',
+  carryOver: CARRY_OVER_READY ? 'Use this email and the plan code we send you in the app, and your answers come with you.' : '',
   homeProof: wait ? 'Free to start. Android first. Works with Health Connect.' : 'Free to start. On Google Play. Works with Health Connect.',
 }
