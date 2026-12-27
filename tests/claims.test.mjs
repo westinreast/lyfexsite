@@ -57,7 +57,8 @@ const env = readFileSync(path.join(root, '.env.production'), 'utf8')
 ok('save address is set', /^VITE_WEB_QUIZ_SAVE_URL=https:\/\/\S+\/web-quiz-save$/m.test(env))
 const viteCfg = readFileSync(path.join(root, 'vite.config.ts'), 'utf8')
 ok('the page rules let the bot check load', /script-src 'self' https:\/\/challenges\.cloudflare\.com/.test(viteCfg) && /frame-src https:\/\/challenges\.cloudflare\.com/.test(viteCfg))
-ok('Turnstile site key is set', /^VITE_TURNSTILE_SITE_KEY=0x\S+$/m.test(env))
+// Exactly 24 characters: one extra letter shipped on 2026-12-27 and refused every sign-up.
+ok('Turnstile site key is set and 24 characters long', /^VITE_TURNSTILE_SITE_KEY=0x\S{22}$/m.test(env))
 
 // What the page says about saving follows the same readiness flags as what saveQuiz does. Build content twice:
 // as shipped (both flags true) and with both off, and read every saving sentence from each.

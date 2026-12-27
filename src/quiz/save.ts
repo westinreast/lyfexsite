@@ -44,18 +44,41 @@ export function resultOf(q: QState, r: Result) {
   return out
 }
 
-function turnstileToken(): Promise<string> {
+type TurnstileApi = { render: (el: HTMLElement, o: object) => string; remove: (id: string) => void }
+
+/**
+ * The visitor check. It is drawn in `host`, a real place in the form: most visitors never see it, but Cloudflare
+ * may ask for a tap, and a hidden box could never be tapped.
+ */
+function turnstileToken(host: HTMLElement | null): Promise<string> {
   return new Promise((done) => {
-    // One answer, and never a hang: a blocked or stuck check ends as "failed" with a Try again, not a dead button.
-    const timer = setTimeout(() => done(''), 15000)
-    const resolve = (t: string) => { clearTimeout(timer); done(t) }
-    if (!TURNSTILE_KEY) return resolve('')
-    const w = window as unknown as { turnstile?: { render: (el: HTMLElement, o: object) => void } }
+    const w = window as unknown as { turnstile?: TurnstileApi }
+    const el = document.createElement('div')
+    let id: string | undefined
+    let timer = 0
+    let settled = false
+    const resolve = (t: string) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      if (id !== undefined) w.turnstile?.remove(id)
+      el.remove()
+      done(t)
+    }
+    // Never a hang: a blocked or stuck check ends as "failed" with a Try again, not a dead button.
+    const wait = (ms: number) => { clearTimeout(timer); timer = window.setTimeout(() => resolve(''), ms) }
+    wait(15000)
+    if (!TURNSTILE_KEY || !host) return resolve('')
     const run = () => {
-      const el = document.createElement('div')
-      el.style.display = 'none'
-      document.body.appendChild(el)
-      w.turnstile!.render(el, { sitekey: TURNSTILE_KEY, callback: (t: string) => { el.remove(); resolve(t) }, 'error-callback': () => resolve('') })
+      if (settled) return // the script arrived after the wait ran out
+      host.appendChild(el)
+      id = w.turnstile!.render(el, {
+        sitekey: TURNSTILE_KEY, theme: 'dark', appearance: 'interaction-only', callback: resolve,
+        'error-callback': (code: string) => { console.warn('Visitor check failed', code); resolve(''); return true },
+        // A tap is needed: give a person time to see it and do it.
+        'before-interactive-callback': () => { wait(120000); el.scrollIntoView({ block: 'center' }) },
+        'after-interactive-callback': () => wait(15000),
+      })
     }
     if (w.turnstile) return run()
     const s = document.createElement('script')
@@ -72,7 +95,7 @@ function turnstileToken(): Promise<string> {
  * answers and the result to web-quiz-save, which keeps them under the visitor's email and mails the plan.
  * Until the main session flips the flags after the cloud steps, it sends only the email to the waitlist.
  */
-export async function saveQuiz(email: string, answers: QState, result: Result): Promise<SaveState> {
+export async function saveQuiz(email: string, answers: QState, result: Result, checkHost: HTMLElement | null): Promise<SaveState> {
   if (!SAVE_URL || !SAVES_ANSWERS) {
     return (await joinWaitlist(email, 'quiz')) ? 'sent' : 'failed'
   }
@@ -83,7 +106,7 @@ export async function saveQuiz(email: string, answers: QState, result: Result): 
       body: JSON.stringify({
         email: email.trim(), answers: answersOf(answers), result: resultOf(answers, result), consent: true,
         consent_text_version: CONSENT_TEXT_VERSION, notify_launch: LAUNCH_PHASE === 'waitlist',
-        source: signupSource('quiz'), turnstile_token: await turnstileToken(), website: '',
+        source: signupSource('quiz'), turnstile_token: await turnstileToken(checkHost), website: '',
       }),
     })
     if (!res.ok) return 'failed'

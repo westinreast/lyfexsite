@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { LAUNCH_PHASE, PHASE, PLAY_URL, PRIVACY_URL } from '../../content'
 import { dateLine, DIRECTION_LINE, headline, num, usualLine } from '../format'
 import { saveQuiz } from '../save'
@@ -33,6 +33,7 @@ function Save({ q, r }: { q: QState; r: Result }) {
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const check = useRef<HTMLDivElement>(null)
   const valid = /^\S+@\S+\.\S+$/.test(email.trim()) && consent
   if (ok) {
     return (
@@ -52,7 +53,7 @@ function Save({ q, r }: { q: QState; r: Result }) {
       e.preventDefault()
       if (!valid || busy) return
       setBusy(true); setFailed(false)
-      const done = await saveQuiz(email, q, r)
+      const done = await saveQuiz(email, q, r, check.current)
       setBusy(false)
       if (done !== 'failed') { setLate(done === 'deferred'); setOk(true) } else setFailed(true)
     }}>
@@ -62,6 +63,7 @@ function Save({ q, r }: { q: QState; r: Result }) {
       <label className="qchk"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>{PHASE.consent} <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
       {failed && <p className="qsmall" role="alert">That did not go through. Try again in a moment.</p>}
+      <div ref={check} />
       <button className="lx-gel" type="submit" disabled={!valid || busy}>{busy ? 'Saving' : PHASE.saveButton}</button>
       <p className="qsmall">You do not need an email. Your numbers are already on this page.</p>
     </form>
