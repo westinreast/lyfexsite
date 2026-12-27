@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { LAUNCH_PHASE, PHASE, PLAY_URL, PRIVACY_URL } from '../../content'
+import { LAUNCH_PHASE, type LaunchPhase, PHASE, PLAY_URL, PRIVACY_URL } from '../../content'
 import { dateLine, DIRECTION_LINE, headline, num, usualLine } from '../format'
 import { saveQuiz } from '../save'
 import type { QState, Result } from '../logic'
@@ -32,7 +32,7 @@ function Save({ q, r }: { q: QState; r: Result }) {
   const [late, setLate] = useState(false)
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState('')
   const check = useRef<HTMLDivElement>(null)
   const valid = /^\S+@\S+\.\S+$/.test(email.trim()) && consent
   if (ok) {
@@ -41,7 +41,7 @@ function Save({ q, r }: { q: QState; r: Result }) {
         <p className="qz-eb">{PHASE.doneEyebrow}</p>
         <h2 className="qz-t">{PHASE.doneTitle}</h2>
         <p className="qsub">{late ? PHASE.deferredLine(email.trim()) : PHASE.doneLine(email.trim())}</p>
-        {LAUNCH_PHASE === 'open_beta'
+        {(LAUNCH_PHASE as LaunchPhase) === 'open_beta'
           ? <a className="lx-gel btn" href={PLAY_URL}>{PHASE.doneButton}</a>
           : <a className="lx-outline btn" href="#/pricing">{PHASE.doneButton}</a>}
         <p className="qsmall">{PHASE.doneNote}</p>
@@ -52,17 +52,18 @@ function Save({ q, r }: { q: QState; r: Result }) {
     <form className="lx-card save" onSubmit={async (e) => {
       e.preventDefault()
       if (!valid || busy) return
-      setBusy(true); setFailed(false)
+      setBusy(true); setFailed('')
       const done = await saveQuiz(email, q, r, check.current)
       setBusy(false)
-      if (done !== 'failed') { setLate(done === 'deferred'); setOk(true) } else setFailed(true)
+      if (done === 'sent' || done === 'deferred') { setLate(done === 'deferred'); setOk(true) }
+      else setFailed(done === 'limited' ? 'We already sent this a few times. Check your inbox and spam, or try again in an hour.' : 'That did not go through. Try again in a moment.')
     }}>
       <h2 className="qz-t">{PHASE.saveTitle}</h2>
       <div className="qfield"><label htmlFor="q-email">Email</label>
         <input id="q-email" type="email" autoComplete="email" value={email} placeholder="you@email.com" onChange={(e) => setEmail(e.target.value)} /></div>
       <label className="qchk"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>{PHASE.consent} <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
-      {failed && <p className="qsmall" role="alert">That did not go through. Try again in a moment.</p>}
+      {failed && <p className="qsmall" role="alert">{failed}</p>}
       <div ref={check} />
       <button className="lx-gel" type="submit" disabled={!valid || busy}>{busy ? 'Saving' : PHASE.saveButton}</button>
       <p className="qsmall">You do not need an email. Your numbers are already on this page.</p>

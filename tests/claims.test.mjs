@@ -52,6 +52,10 @@ ok('pregnancy flag is refused', Q.refusal({ ...base, pg: true }, true) === 'preg
 ok('no result for a minor', Q.result({ ...base, age: 17 }) === null)
 // The waitlist strings flip with one switch and carry-over stays off.
 ok('carry over on, and the page says so', Q.CARRY_OVER_READY === true && /come with you/.test(Q.PHASE.carryOver))
+// Westin 2026-12-27: the site talks as if the app is out. One step: the code in the email, no second button.
+ok('the site is in the live phase and no visitor line says soon, coming or list', Q.LAUNCH_PHASE === 'open_beta' && ![...Object.values(Q.PHASE).map((v) => typeof v === 'function' ? v('a@b.co') : v), Q.HERO.small].some((t) => /soon|coming to|the list|opens on/i.test(t)))
+ok('the done panel says what the code does', /plan code/.test(Q.PHASE.doneLine('a@b.co')) && /confirms your email/.test(Q.PHASE.doneLine('a@b.co')))
+ok('store title matches the Play listing', Q.STORE_TITLE === 'LyfeX: Workout & Macro Planner')
 // A live save needs both public settings; without them the page would promise saving and only join the waitlist.
 const env = readFileSync(path.join(root, '.env.production'), 'utf8')
 ok('save address is set', /^VITE_WEB_QUIZ_SAVE_URL=https:\/\/\S+\/web-quiz-save$/m.test(env))

@@ -1,10 +1,10 @@
 import { joinWaitlist, signupSource } from '../lib/waitlist'
-import { LAUNCH_PHASE, SAVES_ANSWERS } from '../content'
+import { LAUNCH_PHASE, SAVES_ANSWERS, type LaunchPhase } from '../content'
 import { dateLine } from './format'
 import { signedPace, type QState, type Result } from './logic'
 
-/** The result of saving: the plan mail went out, the answers are kept but the mail is delayed, or nothing was saved. */
-export type SaveState = 'sent' | 'deferred' | 'failed'
+/** The result of saving: the plan mail went out, the answers are kept but the mail is delayed, too many tries for now, or nothing was saved. */
+export type SaveState = 'sent' | 'deferred' | 'limited' | 'failed'
 
 /** The consent wording id the backend accepts (web-quiz-v1 section 4.4). A new wording is a new id. */
 export const CONSENT_TEXT_VERSION = 'wq-consent-2026-12-v2'
@@ -105,10 +105,11 @@ export async function saveQuiz(email: string, answers: QState, result: Result, c
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email: email.trim(), answers: answersOf(answers), result: resultOf(answers, result), consent: true,
-        consent_text_version: CONSENT_TEXT_VERSION, notify_launch: LAUNCH_PHASE === 'waitlist',
+        consent_text_version: CONSENT_TEXT_VERSION, notify_launch: (LAUNCH_PHASE as LaunchPhase) === 'waitlist',
         source: signupSource('quiz'), turnstile_token: await turnstileToken(checkHost), website: '',
       }),
     })
+    if (res.status === 429) return 'limited'
     if (!res.ok) return 'failed'
     const body = await res.json().catch(() => ({}))
     return body?.mail === 'deferred' ? 'deferred' : 'sent'

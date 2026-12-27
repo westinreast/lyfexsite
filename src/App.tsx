@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Home } from './Home'
 import { DeleteAccount, Support } from './Info'
-import { Plan } from './Plan'
+import { Claim, Plan } from './Plan'
 import { Pricing } from './Pricing'
 import { Quiz } from './quiz/Quiz'
 
@@ -11,6 +11,7 @@ const PAGES = ['pricing', 'plan', 'support', 'delete-account']
 const route = () => {
   const h = window.location.hash
   if (h.startsWith('#/')) return PAGES.find((p) => h.startsWith(`#/${p}`)) ?? 'home'
+  if (/\/app\/claim\/?$/.test(window.location.pathname)) return 'claim'
   const last = window.location.pathname.replace(/\/+$/, '').split('/').pop() ?? ''
   return last === 'support' || last === 'delete-account' ? last : 'home'
 }
@@ -26,6 +27,7 @@ export default function App() {
   const start = (card: string | null) => setRun({ card, n: Date.now() })
   if (run) return <Quiz key={run.n} card={run.card} onExit={() => setRun(null)} />
   if (page === 'plan') return <Plan />
+  if (page === 'claim') return <Claim />
   if (page === 'support') return <Support start={start} />
   if (page === 'delete-account') return <DeleteAccount start={start} />
   return page === 'pricing' ? <Pricing start={start} /> : <Home start={start} />

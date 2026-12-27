@@ -108,6 +108,8 @@ footer.ft{border-top:1px solid var(--lx-border-hairline);padding-block:24px 32px
 .qz-t{font-size:clamp(18px,3vw,24px);line-height:1.25;margin:0;text-wrap:balance}
 .qz-t.big{font-size:clamp(20px,3.4vw,30px);font-variant-numeric:tabular-nums}
 .qz-t:focus,.qbig:focus{outline:none}
+.plancode{font:400 clamp(26px,8vw,40px)/1.2 var(--lx-font-text);letter-spacing:.1em;margin:0;overflow-wrap:anywhere}
+.qsteps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:var(--lx-text-secondary)}
 .qsub{font-size:12px;line-height:1.55;color:var(--lx-text-secondary);margin:0}
 .qz-opts{display:flex;flex-direction:column;gap:8px}
 .qz-opts.two{display:grid;grid-template-columns:1fr 1fr}

@@ -3,7 +3,7 @@ import { PLAN_PRICES } from './prices'
 
 /** One switch for the launch phase. It flips every waitlist string and the store button. */
 export type LaunchPhase = 'waitlist' | 'open_beta'
-export const LAUNCH_PHASE: LaunchPhase = 'waitlist'
+export const LAUNCH_PHASE: LaunchPhase = 'open_beta'
 
 /**
  * No line says answers carry into the app until the backend (web_quiz_hold) exists.
@@ -29,7 +29,7 @@ export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lyfex
 export const PRIVACY_URL = 'https://lyfex.ai/privacy/'
 export const TERMS_URL = 'https://lyfex.ai/terms'
 export const SUPPORT_EMAIL = 'westinreast@lyfex.ai'
-export const STORE_TITLE = 'LyfeX: Health Coach'
+export const STORE_TITLE = 'LyfeX: Workout & Macro Planner'
 export const TAGLINE = 'Know the next thing.'
 export const PURPOSE = 'LyfeX exists so anyone trying to change their body knows the next right step and never has to guess again.'
 
@@ -88,14 +88,14 @@ export const FAQ = [
   ['How do I cancel?', 'In Google Play, under Subscriptions.'],
 ]
 
-const wait = LAUNCH_PHASE === 'waitlist'
+const wait = (LAUNCH_PHASE as LaunchPhase) === 'waitlist'
 /** Every string that differs between the waitlist and the open beta. */
 export const PHASE = {
   /** The consent wording. The saved-answers form has its own id, CONSENT_TEXT_VERSION in quiz/save.ts. */
   consent: SAVES_ANSWERS
     ? (wait
       ? 'Email me my numbers, and once when LyfeX opens on Android. Save my email, my answers and these numbers so the app can load them. I can delete them from the email.'
-      : 'Email me my numbers and the open beta link. Save my email, my answers and these numbers so the app can load them. I can delete them from the email.')
+      : 'Email me my numbers and my plan code. Save my email, my answers and these numbers so the app can load them. I can delete them from the email.')
     : (wait
       ? 'Email me once when LyfeX opens on Android. Only my email is saved. My answers stay in this browser.'
       : 'Email me the open beta link. Only my email is saved. My answers stay in this browser.'),
@@ -103,19 +103,19 @@ export const PHASE = {
   browserNote: SAVES_ANSWERS ? 'Your answers stay in this browser until you save them with your email.' : 'Your answers are only in this browser.',
   saveTitle: wait
     ? (SAVES_ANSWERS ? 'Save these numbers and join the list' : 'Join the list')
-    : (SAVES_ANSWERS ? 'Email me these numbers' : 'Get the open beta link'),
+    : (SAVES_ANSWERS ? 'Take these numbers into the app' : 'Get the open beta link'),
   saveButton: SAVES_ANSWERS ? 'Email me my numbers' : (wait ? 'Join the list' : 'Email me the link'),
   doneEyebrow: wait ? 'On the list' : 'Sent',
   doneTitle: wait ? 'You are on the list.' : 'Check your inbox.',
   doneLine: (email: string) => wait
     ? `${email} is saved. We email you once when LyfeX opens on Android. Your numbers stay on this page.`
-    : `${email} is saved. The open beta is on Google Play. Your numbers stay on this page.`,
+    : `We sent your plan code to ${email}. Get the app, sign up with this email and enter the code. It confirms your email and brings your answers with you.`,
   /** Shown when the answers are saved but the mail is delayed (the hourly web mail budget is spent). */
   deferredLine: (email: string) => `${email} is saved. The email is delayed. Your numbers stay on this page. When you sign up in the app, it will verify your email the normal way.`,
-  doneButton: wait ? 'See the plans' : 'Join the open beta on Google Play',
-  doneNote: wait ? `Coming to Google Play: ${STORE_TITLE}. Android first.` : 'Android only for now.',
+  doneButton: wait ? 'See the plans' : 'Get LyfeX on Google Play',
+  doneNote: wait ? `Coming to Google Play: ${STORE_TITLE}. Android first.` : 'No email after a few minutes? Check spam. Android only for now.',
   footerStore: wait ? `Coming to Google Play: ${STORE_TITLE}. Android first.` : `On Google Play: ${STORE_TITLE}. Android first.`,
   /** Empty until CARRY_OVER_READY. The same wording the plan email carries. */
   carryOver: CARRY_OVER_READY ? 'Use this email in the app and your answers come with you.' : '',
-  homeProof: wait ? 'Free to start. Android first. Works with Health Connect.' : 'Free to start. Open beta on Google Play.',
+  homeProof: wait ? 'Free to start. Android first. Works with Health Connect.' : 'Free to start. On Google Play. Works with Health Connect.',
 }
