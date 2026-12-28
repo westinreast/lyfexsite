@@ -1,34 +1,50 @@
 import { useEffect, useState } from 'react'
+import { Calculator } from './calc/Calculator'
 import { Home } from './Home'
 import { DeleteAccount, Support } from './Info'
 import { Claim, Plan } from './Plan'
 import { Pricing } from './Pricing'
+import { PAGE_META, type PrerenderPage } from './pages'
 import { Quiz } from './quiz/Quiz'
+import { realPathFor, routeOf, type Page } from './route'
+import { Unsubscribe } from './Unsubscribe'
 
 interface Run { card: string | null; n: number }
-/** Hash routes first (#/pricing), then real paths (/support, /delete-account) so the Play listing can link a plain URL. */
-const PAGES = ['pricing', 'plan', 'support', 'delete-account']
-const route = () => {
-  const h = window.location.hash
-  if (h.startsWith('#/')) return PAGES.find((p) => h.startsWith(`#/${p}`)) ?? 'home'
-  if (/\/app\/claim\/?$/.test(window.location.pathname)) return 'claim'
-  const last = window.location.pathname.replace(/\/+$/, '').split('/').pop() ?? ''
-  return last === 'support' || last === 'delete-account' ? last : 'home'
+
+const route = () => routeOf(window.location.pathname, window.location.hash)
+
+/** Old #/pricing and #/support links keep working; the address bar then shows the real path. */
+function tidyAddress() {
+  const to = realPathFor(window.location.hash, import.meta.env.BASE_URL)
+  if (to) window.history.replaceState(null, '', to + window.location.search)
 }
 
-export default function App() {
+/** `initial` is set only by the build-time prerender, which has no window. */
+export default function App({ initial }: { initial?: Page }) {
   const [run, setRun] = useState<Run | null>(null)
-  const [page, setPage] = useState(route())
+  const [page, setPage] = useState<Page>(() => initial ?? route())
   useEffect(() => {
-    const on = () => { setPage(route()); setRun(null); if (window.location.hash.startsWith('#/')) window.scrollTo({ top: 0 }) }
+    tidyAddress()
+    const on = () => {
+      const jump = window.location.hash.startsWith('#/')
+      setPage(route()); setRun(null)
+      tidyAddress()
+      if (jump) window.scrollTo({ top: 0 })
+    }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
+  useEffect(() => {
+    const meta = PAGE_META[page as PrerenderPage]
+    if (meta) document.title = meta.title
+  }, [page])
   const start = (card: string | null) => setRun({ card, n: Date.now() })
   if (run) return <Quiz key={run.n} card={run.card} onExit={() => setRun(null)} />
   if (page === 'plan') return <Plan />
   if (page === 'claim') return <Claim />
+  if (page === 'unsubscribe') return <Unsubscribe />
   if (page === 'support') return <Support start={start} />
   if (page === 'delete-account') return <DeleteAccount start={start} />
+  if (page === 'macro-calculator') return <Calculator start={start} />
   return page === 'pricing' ? <Pricing start={start} /> : <Home start={start} />
 }

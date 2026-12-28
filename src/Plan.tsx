@@ -82,7 +82,7 @@ export function Plan() {
         <p className="qsub">{c.line}</p>
         {c.button && <button className="lx-gel" type="button" disabled={busy} onClick={act}>{busy ? 'Working' : c.button}</button>}
         {view.kind === 'kept' && LIVE && <a className="lx-gel btn" href={PLAY_URL}>{PHASE.doneButton}</a>}
-        <a className="qlink" href="#/">Back to LyfeX</a>
+        <a className="qlink" href={import.meta.env.BASE_URL}>Back to LyfeX</a>
       </div>
       </div>
     </main>

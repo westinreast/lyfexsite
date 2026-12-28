@@ -1,16 +1,12 @@
 import { useState } from 'react'
 import { ACT } from '../data'
-import { KG_PER_LB, type QState } from '../logic'
+import { KG_PER_LB, numbersValid, type Units } from '../logic'
 import { fmtHeight, fmtWeight, weightUnit } from '../format'
 import { NumField, Nav, Opt, Range, Seg } from '../controls'
 import type { StepProps } from './types'
 
 const kg = (lb: number) => Math.round(lb * KG_PER_LB * 10) / 10
 const IN_PER_CM = 1 / 2.54
-
-export const numbersValid = (q: QState) =>
-  q.age !== null && q.age >= 10 && q.age <= 100 && q.heightIn !== null && q.heightIn >= 48 && q.heightIn <= 90 &&
-  q.weightLb !== null && q.weightLb >= 80 && q.weightLb <= 500
 
 function BodyComp({ q, set }: Pick<StepProps, 'q' | 'set'>) {
   const [open, setOpen] = useState(false)
@@ -37,10 +33,36 @@ function BodyComp({ q, set }: Pick<StepProps, 'q' | 'set'>) {
   )
 }
 
+/** Height in cm, or feet and inches, with a slider. Also used by the calculator page. */
+export function HeightField({ units, heightIn, onChange }: { units: Units; heightIn: number | null; onChange: (v: number | null) => void }) {
+  const metric = units === 'metric'
+  const ft = heightIn === null ? null : Math.floor(Math.round(heightIn) / 12)
+  const inch = heightIn === null ? null : Math.round(heightIn) % 12
+  if (metric) {
+    return (
+      <NumField id="n-h" label="Height" value={heightIn === null ? null : Math.round(heightIn * 2.54)} min={122} max={229} step={1} unit="cm" mid={170}
+        onChange={(v) => onChange(v === null ? null : v * IN_PER_CM)} />
+    )
+  }
+  return (
+      <div className="nf">
+        <div className="nf-top">
+          <label htmlFor="n-ft">Height</label>
+          <span className="nf-val two">
+            <input id="n-ft" type="number" inputMode="numeric" min={4} max={7} aria-label="Height, feet" value={ft ?? ''} placeholder="ft"
+              onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value) * 12 + (inch ?? 0))} /><span className="u">ft</span>
+            <input id="n-in" type="number" inputMode="numeric" min={0} max={11} aria-label="Height, inches" value={inch ?? ''} placeholder="in"
+              onChange={(e) => onChange((ft ?? 5) * 12 + Math.min(11, Number(e.target.value || 0)))} /><span className="u">in</span>
+          </span>
+        </div>
+        <Range label="Height, slider" valueText={heightIn === null ? 'Not set' : fmtHeight(heightIn, 'imperial')}
+          min={48} max={90} step={1} value={heightIn === null ? 67 : Math.round(heightIn)} onChange={onChange} />
+      </div>
+  )
+}
+
 export function NumbersStep({ q, set, next, back, head }: StepProps) {
   const metric = q.units === 'metric'
-  const ft = q.heightIn === null ? null : Math.floor(Math.round(q.heightIn) / 12)
-  const inch = q.heightIn === null ? null : Math.round(q.heightIn) % 12
   return (
     <>
       <div className="qz-row">
@@ -50,24 +72,7 @@ export function NumbersStep({ q, set, next, back, head }: StepProps) {
       <h2 className="qz-t" tabIndex={-1} ref={head}>A few numbers about you</h2>
       <Seg label="Sex" value={q.sex} options={[['Male', 'Male'], ['Female', 'Female']]} onChange={(v) => set({ sex: v })} />
       <NumField id="n-age" label="Age" value={q.age} min={10} max={100} step={1} unit="years" mid={35} onChange={(v) => set({ age: v })} />
-      {metric
-        ? <NumField id="n-h" label="Height" value={q.heightIn === null ? null : Math.round(q.heightIn * 2.54)} min={122} max={229} step={1} unit="cm" mid={170}
-            onChange={(v) => set({ heightIn: v === null ? null : v * IN_PER_CM })} />
-        : (
-          <div className="nf">
-            <div className="nf-top">
-              <label htmlFor="n-ft">Height</label>
-              <span className="nf-val two">
-                <input id="n-ft" type="number" inputMode="numeric" min={4} max={7} aria-label="Height, feet" value={ft ?? ''} placeholder="ft"
-                  onChange={(e) => set({ heightIn: e.target.value === '' ? null : Number(e.target.value) * 12 + (inch ?? 0) })} /><span className="u">ft</span>
-                <input id="n-in" type="number" inputMode="numeric" min={0} max={11} aria-label="Height, inches" value={inch ?? ''} placeholder="in"
-                  onChange={(e) => set({ heightIn: (ft ?? 5) * 12 + Math.min(11, Number(e.target.value || 0)) })} /><span className="u">in</span>
-              </span>
-            </div>
-            <Range label="Height, slider" valueText={q.heightIn === null ? 'Not set' : fmtHeight(q.heightIn, 'imperial')}
-              min={48} max={90} step={1} value={q.heightIn === null ? 67 : Math.round(q.heightIn)} onChange={(v) => set({ heightIn: v })} />
-          </div>
-        )}
+      <HeightField units={q.units} heightIn={q.heightIn} onChange={(v) => set({ heightIn: v })} />
       <NumField id="n-w" label="Weight" value={q.weightLb === null ? null : metric ? kg(q.weightLb) : q.weightLb} min={metric ? 36 : 80} max={metric ? 227 : 500} step={metric ? 0.5 : 1}
         unit={weightUnit(q.units)} mid={metric ? 75 : 170} onChange={(v) => set({ weightLb: v === null ? null : metric ? v / KG_PER_LB : v })} />
       <BodyComp q={q} set={set} />

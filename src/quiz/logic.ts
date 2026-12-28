@@ -38,6 +38,11 @@ export const initial = (card: string | null = null): QState => ({
   pg: false, ed: false,
 })
 
+/** The ranges the numbers screen accepts. The calculator page uses the same test. */
+export const numbersValid = (q: QState) =>
+  q.age !== null && q.age >= 10 && q.age <= 100 && q.heightIn !== null && q.heightIn >= 48 && q.heightIn <= 90 &&
+  q.weightLb !== null && q.weightLb >= 80 && q.weightLb <= 500
+
 /** The goal the answers point at; null when the card asks the person to lead (card E). */
 export function predicted(q: QState): GoalId | null {
   const c = CARDS.find((x) => x.id === q.card)

@@ -2,8 +2,9 @@ import { useEffect } from 'react'
 import { Footer, Nav } from './components/Chrome'
 import { PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from './content'
 
-function Shell({ title, children, start }: { title: string; children: React.ReactNode; start: (card: string | null) => void }) {
-  useEffect(() => { document.title = `${title} | LyfeX` }, [title])
+function Shell({ title, children, start }: { title?: string; children: React.ReactNode; start: (card: string | null) => void }) {
+  // Support has its own head (src/pages.ts); pages without one name themselves here.
+  useEffect(() => { if (title) document.title = `${title} | LyfeX` }, [title])
   return (
     <div className="lx-backdrop page">
       <Nav onQuiz={() => start(null)} />
@@ -46,7 +47,7 @@ export function DeleteAccount({ start }: { start: (card: string | null) => void 
 
 export function Support({ start }: { start: (card: string | null) => void }) {
   return (
-    <Shell title="Support" start={start}>
+    <Shell start={start}>
       <section className="blk first">
         <p className="eyebrow">Support</p>
         <h1 className="h-hero">Help with LyfeX</h1>

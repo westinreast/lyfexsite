@@ -55,7 +55,7 @@ ok('carry over on, and the page says so', Q.CARRY_OVER_READY === true && /come w
 // Westin 2026-12-27: the site talks as if the app is out. One step: the code in the email, no second button.
 ok('the site is in the live phase and no visitor line says soon, coming or list', Q.LAUNCH_PHASE === 'open_beta' && ![...Object.values(Q.PHASE).map((v) => typeof v === 'function' ? v('a@b.co') : v), Q.HERO.small].some((t) => /soon|coming to|the list|opens on/i.test(t)))
 ok('the done panel says what the code does', /plan code/.test(Q.PHASE.doneLine('a@b.co')) && /confirms your email/.test(Q.PHASE.doneLine('a@b.co')))
-ok('store title matches the Play listing', Q.STORE_TITLE === 'LyfeX: Workout & Macro Planner')
+ok('store title matches the Play listing', Q.STORE_TITLE === 'LyfeX: Workout & Macro Tracker')
 // A live save needs both public settings; without them the page would promise saving and only join the waitlist.
 const env = readFileSync(path.join(root, '.env.production'), 'utf8')
 ok('save address is set', /^VITE_WEB_QUIZ_SAVE_URL=https:\/\/\S+\/web-quiz-save$/m.test(env))
@@ -90,8 +90,8 @@ function files(dir) {
 for (const f of files(path.join(root, 'src'))) {
   const t = readFileSync(f, 'utf8')
   const rel = path.relative(root, f)
-  if (/(content\.ts|quiz\/|Home\.tsx|Pricing\.tsx|Plan\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) ok(`no em dash, arrow or missing glyph in ${rel}`, !/[\u2014\u2013\u2192\u2191\u2193\u2713\u2605\u25cf\u03c3\u2082]/.test(t))
-  if (/(content\.ts|quiz\/|Home\.tsx|Pricing\.tsx|Plan\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) {
+  if (/(content\.ts|pages\.ts|quiz\/|calc\/|Home\.tsx|Pricing\.tsx|Plan\.tsx|Info\.tsx|Unsubscribe\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) ok(`no em dash, arrow or missing glyph in ${rel}`, !/[\u2014\u2013\u2192\u2191\u2193\u2713\u2605\u25cf\u03c3\u2082]/.test(t))
+  if (/(content\.ts|pages\.ts|quiz\/|calc\/|Home\.tsx|Pricing\.tsx|Plan\.tsx|Info\.tsx|Unsubscribe\.tsx|components\/)/.test(rel) && /\.tsx?$/.test(rel)) {
     ok(`no "target" in visitor copy in ${rel}`, !/\btargets? (?!=)/i.test(t.replace(/e\.target\.value|target="_blank"/g, '')), (t.match(/.{20}\btargets? .{10}/i) || [''])[0])
     ok(`no exclamation mark in ${rel}`, !/['"`>][^'"`<{}]*\w!['"`<]/.test(t))
   }

@@ -29,12 +29,12 @@ export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lyfex
 export const PRIVACY_URL = 'https://lyfex.ai/privacy/'
 export const TERMS_URL = 'https://lyfex.ai/terms'
 export const SUPPORT_EMAIL = 'westinreast@lyfex.ai'
-export const STORE_TITLE = 'LyfeX: Workout & Macro Planner'
+export const STORE_TITLE = 'LyfeX: Workout & Macro Tracker'
 export const TAGLINE = 'Know the next thing.'
 export const PURPOSE = 'LyfeX exists so anyone trying to change their body knows the next right step and never has to guess again.'
 
 export const HERO = {
-  eyebrow: 'Free. No account to start',
+  eyebrow: 'Free calorie and macro calculator. No account to start',
   a: 'Your ', b: 'calories and macros', c: ' in one minute.',
   sub: 'Answer six questions. See your calories, protein, carbs and fat, and about when you could reach your goal.',
   small: SAVES_ANSWERS ? 'Your answers stay in this browser until you save them with your email. Android app first.' : 'Your answers stay in this browser. Android app first.',
@@ -43,8 +43,8 @@ export const HERO = {
 export const SECTIONS = {
   afterEyebrow: 'After the quiz', afterHead: 'Then the app builds your week.',
   afterSub: 'Same goal, same numbers. The app adds the training and the next step.',
-  doesEyebrow: 'What the app does', doesHead: 'Three things, one goal.',
-  howEyebrow: 'How it works', howHead: 'Six questions. One page of numbers.',
+  doesEyebrow: 'What the app does', doesHead: 'Workout planner, macro tracker and readiness in one app',
+  howEyebrow: 'How it works', howHead: 'How the macro calculator works',
 }
 
 export const THREE = [

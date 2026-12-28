@@ -16,7 +16,7 @@ export function ChecksStep({ q, set, next, back, head }: StepProps) {
   )
 }
 
-const STOPS: Record<RefusalCode, { t: string; b: string }> = {
+export const STOPS: Record<RefusalCode, { t: string; b: string }> = {
   under_18: { t: 'LyfeX is for adults 18 and over', b: 'Come back when you turn 18. Until then, a doctor or a parent is the right person to set food and training goals.' },
   pregnancy_or_breastfeeding: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie goals during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },
   eating_disorder_history: { t: 'Talk to a clinician first', b: 'LyfeX does not set calorie goals during pregnancy, nursing or eating disorder recovery. A doctor or dietitian can set them with you. You can come back any time.' },

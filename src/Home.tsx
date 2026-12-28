@@ -9,7 +9,7 @@ export function Home({ start }: { start: (card: string | null) => void }) {
   return (
     <>
       <div className="lx-backdrop">
-        <Nav onQuiz={toQuiz} />
+        <Nav onQuiz={toQuiz} home />
         <div className="wrap">
           <section className="hero" id="top">
             <div>
@@ -60,13 +60,14 @@ export function Home({ start }: { start: (card: string | null) => void }) {
           <div className="steps">
             {STEPS.map((s) => <div key={s.b} className="step"><span className="n">{s.n}</span><b>{s.b}</b><span>{s.s}</span></div>)}
           </div>
+          <p className="proof"><a href={`${import.meta.env.BASE_URL}macro-calculator/`}>Or use the calorie and macro calculator</a></p>
         </section>
 
         <section className="blk" id="plans">
           <p className="eyebrow">Plans</p>
           <h2 className="h2">Works. Adapts. Proves.</h2>
           <Plans />
-          <p className="proof"><a href="#/pricing">Pricing page</a></p>
+          <p className="proof"><a href={`${import.meta.env.BASE_URL}pricing/`}>Pricing page</a></p>
         </section>
 
         <section className="blk two" id="about">
@@ -96,7 +97,7 @@ export function Home({ start }: { start: (card: string | null) => void }) {
           <button className="lx-gel" type="button" onClick={toQuiz}>Take the quiz</button>
           <p className="proof" style={{ marginTop: 14 }}>{PHASE.homeProof}</p>
         </section>
-        <Footer />
+        <Footer home />
       </div>
     </>
   )

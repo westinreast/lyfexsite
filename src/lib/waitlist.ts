@@ -9,7 +9,10 @@ const SUPABASE_KEY = 'sb_publishable_vPLJVcC2GqGZnlOrGCZa_g_uxy2A84c'
  * waitlist doubles as channel attribution. */
 export function signupSource(base: string): string {
   try {
-    const utm = new URLSearchParams(window.location.search).get('utm_source')
+    // Pages are real addresses now: remember the campaign across them, for this tab only.
+    const now = new URLSearchParams(window.location.search).get('utm_source')
+    if (now) window.sessionStorage.setItem('lyfex.utm', now)
+    const utm = now ?? window.sessionStorage.getItem('lyfex.utm')
     if (utm) return `${base}:${utm.replace(/[^\w-]/g, '').slice(0, 40)}`
   } catch {
     /* ignore */
@@ -35,3 +38,6 @@ export async function joinWaitlist(email: string, source: string): Promise<boole
     return false
   }
 }
+
+/** Keeps ?utm_source for a later page in the same tab. Called once when the app loads. */
+export const rememberCampaign = (): void => { signupSource('') }

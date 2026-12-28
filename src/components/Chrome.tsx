@@ -1,24 +1,28 @@
 import { Lockup } from './Lockup'
 import { PHASE, PRIVACY_URL, TAGLINE, TERMS_URL } from '../content'
 
-export function Nav({ onQuiz }: { onQuiz: () => void }) {
+const BASE = import.meta.env.BASE_URL
+/** Home sections: a plain anchor on the home page, the home page's address from anywhere else. */
+const section = (home: boolean, id: string) => (home ? `#${id}` : `${BASE}#${id}`)
+
+export function Nav({ onQuiz, home = false }: { onQuiz: () => void; home?: boolean }) {
   return (
     <header className="nav"><div className="wrap"><div className="nav-in">
-      <a className="lockup" href="#/" aria-label="LyfeX home"><img alt="" src={`${import.meta.env.BASE_URL}crest.svg`} /><span>LYFE<span className="x">X</span></span></a>
-      <nav className="links" aria-label="Sections"><a href="#how">Method</a><a href="#/pricing">Pricing</a><a href="#about">About</a></nav>
+      <a className="lockup" href={BASE} aria-label="LyfeX home"><img alt="" src={`${import.meta.env.BASE_URL}crest.svg`} /><span>LYFE<span className="x">X</span></span></a>
+      <nav className="links" aria-label="Sections"><a href={section(home, 'how')}>Method</a><a href={`${BASE}macro-calculator/`}>Calculator</a><a href={`${BASE}pricing/`}>Pricing</a><a href={section(home, 'about')}>About</a></nav>
       <button className="lx-outline gel-sm" type="button" onClick={onQuiz}>Take the quiz</button>
     </div></div></header>
   )
 }
 
-export function Footer() {
+export function Footer({ home = false }: { home?: boolean }) {
   return (
     <footer className="ft">
       <div className="top">
         <div><Lockup /><div className="tag">{TAGLINE}</div></div>
         <div className="fl">
-          <a href="#how">Method</a><a href="#/pricing">Pricing</a><a href="#about">About</a>
-          <a href="#/support">Support</a><a href="#/delete-account">Delete account</a>
+          <a href={section(home, 'how')}>Method</a><a href={`${BASE}macro-calculator/`}>Calculator</a><a href={`${BASE}pricing/`}>Pricing</a><a href={section(home, 'about')}>About</a>
+          <a href={`${BASE}support/`}>Support</a><a href="#/delete-account">Delete account</a>
           <a href={PRIVACY_URL}>Privacy</a><a href={TERMS_URL}>Terms</a>
         </div>
       </div>

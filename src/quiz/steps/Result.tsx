@@ -5,15 +5,13 @@ import { saveQuiz } from '../save'
 import type { QState, Result } from '../logic'
 import appFuel from '../../assets/app/g-planday-crop.png'
 
-function Numbers({ r }: { r: Result }) {
+/** Protein, carbs, fat and their share of the calories. Also used by the calculator page. */
+export function MacroStats({ r }: { r: Pick<Result, 'protein' | 'carbs' | 'fat'> }) {
   const kp = r.protein * 4, kc = r.carbs * 4, kf = r.fat * 9
   const tot = kp + kc + kf || 1
   const pct = (x: number) => Math.round((x / tot) * 100)
   return (
-    <div className="lx-card res-card">
-      <p className="qz-eb">A day for you</p>
-      <p className="res-kcal"><span>{num(r.calories)}</span> kcal a day</p>
-      <p className="res-sub">{usualLine(r)} {DIRECTION_LINE[r.direction]}</p>
+    <>
       <dl className="qstats">
         <div className="qstat"><dt>Protein</dt><dd>{r.protein} <i>g</i></dd></div>
         <div className="qstat"><dt>Carbs</dt><dd>{r.carbs} <i>g</i></dd></div>
@@ -22,6 +20,17 @@ function Numbers({ r }: { r: Result }) {
       <div className="macrobar" role="img" aria-label={`Share of calories: protein ${pct(kp)} percent, carbs ${pct(kc)} percent, fat ${pct(kf)} percent`}>
         <i className="p" style={{ flexGrow: kp }} /><i className="c" style={{ flexGrow: kc }} /><i className="f" style={{ flexGrow: kf }} />
       </div>
+    </>
+  )
+}
+
+function Numbers({ r }: { r: Result }) {
+  return (
+    <div className="lx-card res-card">
+      <p className="qz-eb">A day for you</p>
+      <p className="res-kcal"><span>{num(r.calories)}</span> kcal a day</p>
+      <p className="res-sub">{usualLine(r)} {DIRECTION_LINE[r.direction]}</p>
+      <MacroStats r={r} />
     </div>
   )
 }
@@ -43,7 +52,7 @@ function Save({ q, r }: { q: QState; r: Result }) {
         <p className="qsub">{late ? PHASE.deferredLine(email.trim()) : PHASE.doneLine(email.trim())}</p>
         {(LAUNCH_PHASE as LaunchPhase) === 'open_beta'
           ? <a className="lx-gel btn" href={PLAY_URL}>{PHASE.doneButton}</a>
-          : <a className="lx-outline btn" href="#/pricing">{PHASE.doneButton}</a>}
+          : <a className="lx-outline btn" href={`${import.meta.env.BASE_URL}pricing/`}>{PHASE.doneButton}</a>}
         <p className="qsmall">{PHASE.doneNote}</p>
       </div>
     )
