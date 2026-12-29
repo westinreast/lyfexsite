@@ -4,14 +4,15 @@ import { PLAY_URL } from '../content'
 import { minSafeCalories } from '../engine'
 import { ACT } from '../quiz/data'
 import { NumField, Opt, Seg } from '../quiz/controls'
-import { DIRECTION_LINE, fmtHeight, fmtRate, fmtWeight, num, usualLine, weightUnit } from '../quiz/format'
-import { KG_PER_LB, type Result } from '../quiz/logic'
+import { DIRECTION_LINE, fmtRate, num, rangeLine, usualLine, weightUnit } from '../quiz/format'
+import { KG_PER_LB, METRIC_LIMITS, type Result } from '../quiz/logic'
 import { HeightField } from '../quiz/steps/Numbers'
 import { STOPS } from '../quiz/steps/Last'
 import { MacroStats } from '../quiz/steps/Result'
 import { CALC_FAQ, SECTIONS } from './copy'
 import { EmailCard } from './EmailCard'
 import { MACRO_MAIL_URL } from './mail'
+import { SummaryBar } from './SummaryBar'
 import { compute, EXAMPLE, load, save, type CalcGoal, type CalcInput, type Outcome } from './model'
 
 const GOALS: [CalcGoal, string][] = [['lose', 'Lose fat'], ['hold', 'Hold'], ['build', 'Build muscle']]
@@ -20,7 +21,7 @@ function Inputs({ i, set }: { i: CalcInput; set: (p: Partial<CalcInput>) => void
   const metric = i.units === 'metric'
   const out = compute(i)
   return (
-    <div className="lx-card qz mc-in">
+    <div className="lx-card qz mc-in" id="mc-form">
       <div className="qz-row">
         <h2 className="qz-eb">About you</h2>
         <Seg label="Units" value={i.units} options={[['imperial', 'lb, ft'], ['metric', 'kg, cm']]} onChange={(v) => set({ units: v })} />
@@ -29,7 +30,7 @@ function Inputs({ i, set }: { i: CalcInput; set: (p: Partial<CalcInput>) => void
       <NumField id="mc-age" label="Age" value={i.age} min={10} max={100} step={1} unit="years" mid={35} onChange={(v) => set({ age: v })} />
       <HeightField units={i.units} heightIn={i.heightIn} onChange={(v) => set({ heightIn: v })} />
       <NumField id="mc-w" label="Weight" value={i.weightLb === null ? null : metric ? Math.round(i.weightLb * KG_PER_LB * 10) / 10 : i.weightLb}
-        min={metric ? 36 : 80} max={metric ? 227 : 500} step={metric ? 0.5 : 1} unit={weightUnit(i.units)} mid={metric ? 75 : 170}
+        min={metric ? METRIC_LIMITS.kg[0] : 80} max={metric ? METRIC_LIMITS.kg[1] : 500} step={metric ? 0.5 : 1} unit={weightUnit(i.units)} mid={metric ? 75 : 170}
         onChange={(v) => set({ weightLb: v === null ? null : metric ? v / KG_PER_LB : v })} />
       <fieldset className="qfs"><legend>Away from training, how much do you move?</legend>
         <div className="qz-opts two keep">
@@ -46,7 +47,7 @@ function Inputs({ i, set }: { i: CalcInput; set: (p: Partial<CalcInput>) => void
           </div>
         </fieldset>
       )}
-      <fieldset className="qfs"><legend>Two checks</legend>
+      <fieldset className="qfs" id="mc-last"><legend>Two checks</legend>
         <label className="qchk"><input type="checkbox" checked={i.pg} onChange={(e) => set({ pg: e.target.checked })} /><span>I am pregnant or nursing</span></label>
         <label className="qchk"><input type="checkbox" checked={i.ed} onChange={(e) => set({ ed: e.target.checked })} /><span>I am recovering from an eating disorder</span></label>
       </fieldset>
@@ -76,7 +77,7 @@ function Results({ out, i, example }: { out: Outcome; i: CalcInput; example: boo
     return (
       <div className="lx-card res-card" role="status">
         <p className="qz-eb">Your numbers</p>
-        <p className="qsub">Fill in age 10 to 100, height {fmtHeight(48, i.units)} to {fmtHeight(90, i.units)} and weight {fmtWeight(80, i.units)} to {fmtWeight(500, i.units)}.</p>
+        <p className="qsub">Fill in {rangeLine(i.units)}.</p>
       </div>
     )
   }
@@ -125,7 +126,7 @@ export function Calculator({ start }: { start: (card: string | null) => void }) 
           <div className="res mc">
             <Inputs i={i} set={set} />
             <div className="res-side">
-              <Results out={out} i={i} example={example} />
+              <div id="mc-results"><Results out={out} i={i} example={example} /></div>
               {MACRO_MAIL_URL && out.kind === 'ok' && !example && <EmailCard r={out.r} />}
               {MACRO_MAIL_URL && example && <p className="qsmall">Enter your own numbers and you can have them emailed.</p>}
             </div>
@@ -150,6 +151,7 @@ export function Calculator({ start }: { start: (card: string | null) => void }) 
         </section>
         <Footer />
       </div>
+      {out.kind === 'ok' && <SummaryBar r={out.r} example={example} />}
     </div>
   )
 }

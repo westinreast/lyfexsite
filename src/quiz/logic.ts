@@ -38,6 +38,10 @@ export const initial = (card: string | null = null): QState => ({
   pg: false, ed: false,
 })
 
+/** What the metric sliders and the message offer: the whole steps that lie inside the limits below (80 to 500 lb,
+ *  48 to 90 in). 36 kg, 227 kg and 229 cm would fall just outside them. */
+export const METRIC_LIMITS = { cm: [122, 228], kg: [36.5, 226.5] } as const
+
 /** The ranges the numbers screen accepts. The calculator page uses the same test. */
 export const numbersValid = (q: QState) =>
   q.age !== null && q.age >= 10 && q.age <= 100 && q.heightIn !== null && q.heightIn >= 48 && q.heightIn <= 90 &&

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ACT } from '../data'
-import { KG_PER_LB, numbersValid, type Units } from '../logic'
-import { fmtHeight, fmtWeight, weightUnit } from '../format'
+import { KG_PER_LB, METRIC_LIMITS, numbersValid, type Units } from '../logic'
+import { fmtHeight, weightUnit, rangeLine } from '../format'
 import { NumField, Nav, Opt, Range, Seg } from '../controls'
 import type { StepProps } from './types'
 
@@ -40,7 +40,7 @@ export function HeightField({ units, heightIn, onChange }: { units: Units; heigh
   const inch = heightIn === null ? null : Math.round(heightIn) % 12
   if (metric) {
     return (
-      <NumField id="n-h" label="Height" value={heightIn === null ? null : Math.round(heightIn * 2.54)} min={122} max={229} step={1} unit="cm" mid={170}
+      <NumField id="n-h" label="Height" value={heightIn === null ? null : Math.round(heightIn * 2.54)} min={METRIC_LIMITS.cm[0]} max={METRIC_LIMITS.cm[1]} step={1} unit="cm" mid={170}
         onChange={(v) => onChange(v === null ? null : v * IN_PER_CM)} />
     )
   }
@@ -73,7 +73,7 @@ export function NumbersStep({ q, set, next, back, head }: StepProps) {
       <Seg label="Sex" value={q.sex} options={[['Male', 'Male'], ['Female', 'Female']]} onChange={(v) => set({ sex: v })} />
       <NumField id="n-age" label="Age" value={q.age} min={10} max={100} step={1} unit="years" mid={35} onChange={(v) => set({ age: v })} />
       <HeightField units={q.units} heightIn={q.heightIn} onChange={(v) => set({ heightIn: v })} />
-      <NumField id="n-w" label="Weight" value={q.weightLb === null ? null : metric ? kg(q.weightLb) : q.weightLb} min={metric ? 36 : 80} max={metric ? 227 : 500} step={metric ? 0.5 : 1}
+      <NumField id="n-w" label="Weight" value={q.weightLb === null ? null : metric ? kg(q.weightLb) : q.weightLb} min={metric ? METRIC_LIMITS.kg[0] : 80} max={metric ? METRIC_LIMITS.kg[1] : 500} step={metric ? 0.5 : 1}
         unit={weightUnit(q.units)} mid={metric ? 75 : 170} onChange={(v) => set({ weightLb: v === null ? null : metric ? v / KG_PER_LB : v })} />
       <BodyComp q={q} set={set} />
       <fieldset className="qfs"><legend>Away from training, how much do you move?</legend>
@@ -82,7 +82,7 @@ export function NumbersStep({ q, set, next, back, head }: StepProps) {
         </div>
       </fieldset>
       <p className="qsmall">Type a number or drag. Roughly is fine.</p>
-      {q.weightLb !== null && !numbersValid(q) && <p className="qsmall" role="status">Check the numbers: age 10 to 100, height {fmtHeight(48, q.units)} to {fmtHeight(90, q.units)}, weight {fmtWeight(80, q.units)} to {fmtWeight(500, q.units)}.</p>}
+      {q.weightLb !== null && !numbersValid(q) && <p className="qsmall" role="status">Check the numbers: {rangeLine(q.units)}.</p>}
       <Nav onBack={back} disabled={!numbersValid(q)} onNext={next} />
     </>
   )

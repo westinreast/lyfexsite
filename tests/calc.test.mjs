@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(mkdtempSync(path.join(tmpdir(), 'lyfex-calc-')), 'c.mjs')
 await build({
-  stdin: { contents: "export * from './src/calc/model'; export * from './src/calc/mail'; export * from './src/quiz/logic'; export * from './src/quiz/data'; export { firstNumber } from './src/engine'", resolveDir: root, loader: 'ts' },
+  stdin: { contents: "export * from './src/calc/model'; export * from './src/calc/mail'; export * from './src/quiz/logic'; export * from './src/quiz/data'; export { rangeLine } from './src/quiz/format'; export { firstNumber } from './src/engine'", resolveDir: root, loader: 'ts' },
   bundle: true, format: 'esm', outfile: out, logLevel: 'error', define: { 'import.meta.env': '{}' },
 })
 const C = await import(pathToFileURL(out).href)
@@ -55,6 +55,21 @@ for (const p of [{ age: null }, { age: 9 }, { age: 101 }, { heightIn: null }, { 
   ok('out of range shows no number', C.compute({ ...ex, ...p }).kind === 'invalid', JSON.stringify(p))
 ok('the calorie floor holds', C.compute({ ...ex, age: 90, heightIn: 58, weightLb: 110, act: 'sedentary' }).r.calories >= 1200)
 ok('a stale pace falls back to the recommended one', C.compute({ ...ex, pace: 9 }).pace === C.defaultStop({ ...C.initial(), weightLb: ex.weightLb }))
+
+// ── Every value the metric sliders and the message offer is accepted, and the real limits are unchanged. ──
+const withMetric = (cm, kg) => ({ ...ex, goal: 'hold', heightIn: cm / 2.54, weightLb: kg / C.KG_PER_LB })
+for (const cm of C.METRIC_LIMITS.cm) for (const kg of C.METRIC_LIMITS.kg) ok('metric ends accepted', C.compute(withMetric(cm, kg)).kind === 'ok', `${cm} ${kg}`)
+ok('message names the slider ends', C.rangeLine('metric') === 'age 10 to 100, height 122 to 228 cm and weight 36.5 to 226.5 kg', C.rangeLine('metric'))
+for (const p of [{ heightIn: 47.9 }, { heightIn: 90.1 }, { weightLb: 79.9 }, { weightLb: 500.1 }]) ok('real limits not loosened', C.compute({ ...ex, ...p }).kind === 'invalid', JSON.stringify(p))
+
+// ── The server accepts every calorie number the engine can reach (web_quiz_copy.ts CALORIE_RANGE). ──
+let lo = Infinity, hi = 0
+for (const sex of ['Female', 'Male']) for (const age of [18, 100]) for (const heightIn of [48, 90]) for (const weightLb of [80, 500]) for (const act of ['sedentary', 'very'])
+  for (const goal of ['lose_fat', 'build_muscle', 'feel_better']) {
+    const r = C.firstNumber({ sex, age, weightLb, heightCm: heightIn * 2.54, activity: act, goal, paceLbPerWeek: goal === 'build_muscle' ? 1 : undefined })
+    if (r.ok) { lo = Math.min(lo, r.value.calories); hi = Math.max(hi, r.value.calories) }
+  }
+ok('engine calories stay inside 1200 to 7000', lo >= 1200 && hi <= 7000 && hi > 6000, `${lo} ${hi}`)
 
 // ── Remembering. ──
 const mem = () => { const m = new Map(); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) } }

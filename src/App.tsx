@@ -4,7 +4,7 @@ import { Home } from './Home'
 import { DeleteAccount, Support } from './Info'
 import { Claim, Plan } from './Plan'
 import { Pricing } from './Pricing'
-import { PAGE_META, type PrerenderPage } from './pages'
+import { headFor } from './pages'
 import { Quiz } from './quiz/Quiz'
 import { realPathFor, routeOf, type Page } from './route'
 import { Unsubscribe } from './Unsubscribe'
@@ -34,9 +34,13 @@ export default function App({ initial }: { initial?: Page }) {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
+  // After a hash change the built head still describes the page first loaded.
   useEffect(() => {
-    const meta = PAGE_META[page as PrerenderPage]
-    if (meta) document.title = meta.title
+    const head = headFor(page)
+    document.title = head.title
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link) }
+    link.href = head.canonical
   }, [page])
   const start = (card: string | null) => setRun({ card, n: Date.now() })
   if (run) return <Quiz key={run.n} card={run.card} onExit={() => setRun(null)} />

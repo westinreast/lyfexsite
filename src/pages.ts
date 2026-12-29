@@ -29,6 +29,13 @@ export const PAGE_META: Record<PrerenderPage, { path: string; title: string; des
 
 export const PRERENDERED = Object.keys(PAGE_META) as PrerenderPage[]
 
+/** Tab title and canonical for whatever the app shows. Pages with no head of their own take the home page's. */
+export function headFor(page: string): { title: string; canonical: string } {
+  if (page === 'delete-account') return { title: 'Delete your account | LyfeX', canonical: `${SITE}/delete-account/` }
+  const m = PAGE_META[page as PrerenderPage] ?? PAGE_META.home
+  return { title: m.title, canonical: SITE + m.path }
+}
+
 const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 /** Organization, WebSite and the Android app. No ratings or reviews: there are none to state. */

@@ -1,4 +1,4 @@
-import { KG_PER_LB, type Direction, type Result, type Units } from './logic'
+import { KG_PER_LB, METRIC_LIMITS, type Direction, type Result, type Units } from './logic'
 
 export const num = (x: number): string => Math.round(x).toLocaleString('en-US')
 const trim = (x: number, d: number): string => String(Number(x.toFixed(d)))
@@ -8,6 +8,11 @@ export const fmtHeight = (inches: number, u: Units): string =>
 
 export const fmtWeight = (lb: number, u: Units): string =>
   u === 'metric' ? `${trim(lb * KG_PER_LB, 1)} kg` : `${trim(lb, 1)} lb`
+
+/** "age 10 to 100, height ... and weight ...": the ranges in the visitor's units, all of them accepted. */
+export const rangeLine = (u: Units): string => u === 'metric'
+  ? `age 10 to 100, height ${METRIC_LIMITS.cm[0]} to ${METRIC_LIMITS.cm[1]} cm and weight ${METRIC_LIMITS.kg[0]} to ${METRIC_LIMITS.kg[1]} kg`
+  : `age 10 to 100, height ${fmtHeight(48, u)} to ${fmtHeight(90, u)} and weight ${fmtWeight(80, u)} to ${fmtWeight(500, u)}`
 
 export const weightUnit = (u: Units) => (u === 'metric' ? 'kg' : 'lb')
 

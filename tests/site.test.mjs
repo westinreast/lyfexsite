@@ -29,6 +29,8 @@ for (const p of paths) for (const h of hashes) for (const page of [...S.PRERENDE
 ok('old links', S.routeOf('/', '#/pricing') === 'pricing' && S.routeOf('/', '#/plan/kept') === 'plan' && S.routeOf('/app/claim', '') === 'claim' && S.routeOf('/saved', '') === 'home' && S.routeOf('/delete-account', '') === 'delete-account')
 ok('hash links move to real paths', S.realPathFor('#/pricing', '/') === '/pricing/' && S.realPathFor('#/support', '/x/') === '/x/support/' && S.realPathFor('#/plan/kept', '/') === null && S.realPathFor('#/delete-account', '/') === null)
 
+ok('every page has a title and canonical after hash navigation', ['plan', 'claim', 'unsubscribe', 'home'].every((p) => S.headFor(p).title === S.PAGE_META.home.title && S.headFor(p).canonical === 'https://lyfex.ai/')
+  && S.headFor('pricing').canonical === 'https://lyfex.ai/pricing/' && S.headFor('delete-account').title === 'Delete your account | LyfeX')
 const metas = S.PRERENDERED.map((p) => S.PAGE_META[p])
 ok('titles and descriptions are all different', new Set(metas.map((m) => m.title)).size === 4 && new Set(metas.map((m) => m.description)).size === 4)
 for (const p of S.PRERENDERED) {

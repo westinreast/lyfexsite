@@ -1,10 +1,7 @@
-import { useEffect } from 'react'
 import { Footer, Nav } from './components/Chrome'
 import { PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from './content'
 
-function Shell({ title, children, start }: { title?: string; children: React.ReactNode; start: (card: string | null) => void }) {
-  // Support has its own head (src/pages.ts); pages without one name themselves here.
-  useEffect(() => { if (title) document.title = `${title} | LyfeX` }, [title])
+function Shell({ children, start }: { children: React.ReactNode; start: (card: string | null) => void }) {
   return (
     <div className="lx-backdrop page">
       <Nav onQuiz={() => start(null)} />
@@ -18,7 +15,7 @@ const mail = (subject: string) => `mailto:${SUPPORT_EMAIL}?subject=${encodeURICo
 /** The account-deletion page. The Play listing and the app both point people to a page like this one. */
 export function DeleteAccount({ start }: { start: (card: string | null) => void }) {
   return (
-    <Shell title="Delete your account" start={start}>
+    <Shell start={start}>
       <section className="blk first">
         <p className="eyebrow">Account</p>
         <h1 className="h-hero">Delete your account</h1>

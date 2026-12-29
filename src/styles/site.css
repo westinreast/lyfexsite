@@ -212,4 +212,11 @@ footer.ft{border-top:1px solid var(--lx-border-hairline);padding-block:24px 32px
 .prose p{max-width:70ch;margin:0 0 12px;font-size:13px;line-height:1.65;color:var(--lx-text-secondary)}
 .prose .h2{margin-bottom:12px}
 .mc-cta{justify-content:center}
+#mc-results{scroll-margin-top:84px}
+.mc-bar{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));min-height:56px;padding:8px 14px;
+  appearance:none;border:0;border-radius:18px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;
+  background:var(--lx-surface-mid);box-shadow:0 0 0 1px var(--lx-chrome-rim) inset;color:var(--lx-text-primary);font:400 11px/1.4 var(--lx-font-text);font-variant-numeric:tabular-nums}
+.mc-bar b{font-size:18px}
+.mc-bar .m{color:var(--lx-text-secondary)}
+@media (min-width:821px){.mc-bar{display:none}}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;text-decoration:none;font-size:13px}

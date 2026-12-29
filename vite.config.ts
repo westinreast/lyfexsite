@@ -1,7 +1,7 @@
 import { build, defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 // Real files with real text for /, /pricing/, /support/ and /macro-calculator/: the client build's index.html,
@@ -27,7 +27,7 @@ const prerender = (): Plugin => {
       })
       const file = join(root, 'node_modules/.prerender/entry-server.js')
       const server = await import(`${pathToFileURL(file).href}?t=${Date.now()}`)
-      const dist = join(root, out)
+      const dist = resolve(root, out) // --outDir may be absolute
       const shell = readFileSync(join(dist, 'index.html'), 'utf8')
       const html = (page: string) => shell
         .replace('<html lang="en">', () => `<html lang="en" data-page="${page}">`)

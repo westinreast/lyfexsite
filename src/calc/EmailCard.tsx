@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { PLAY_URL, PRIVACY_URL } from '../content'
+import { PLAY_URL, PRIVACY_URL, SUPPORT_EMAIL } from '../content'
 import type { Result } from '../quiz/logic'
 import { MAIL_CONSENT_TEXT, NEWS_CONSENT_TEXT, numbersOf, sendMacros, type MailState } from './mail'
 
@@ -45,6 +45,7 @@ export function EmailCard({ r }: { r: Result }) {
         <span>{MAIL_CONSENT_TEXT} <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Privacy policy</a></span></label>
       <label className="qchk"><input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
         <span>Optional. {NEWS_CONSENT_TEXT}</span></label>
+      {news && <p className="qsmall">If you unsubscribed before, this does not add you again. Write to {SUPPORT_EMAIL} instead.</p>}
       {state !== 'idle' && state !== 'sending' && <p className="qsmall" role="alert">{LINES[state]}</p>}
       <div ref={check} />
       <button className="lx-gel" type="submit" disabled={!valid || busy}>
