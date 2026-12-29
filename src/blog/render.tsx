@@ -129,13 +129,17 @@ export function postBody(p: Post, all: Post[], ctx: Ctx): string {
   }
   const used = new Set<string>()
   const toc: [string, string][] = []
-  const html = blocks.map((b) => {
+  const html = blocks.map((b, i) => {
     if (b.t === 'h') {
       const id = anchor(b.text, used)
       if (b.level === 2) toc.push([id, plain(b.text)])
       return `<h${b.level} id="${id}">${inline(b.text, ic)}</h${b.level}>`
     }
-    if (b.t === 'p') return `<p>${inline(b.text, ic)}</p>`
+    // The opening paragraph is the answer, so it gets a card. A paragraph that is all bold is a takeaway.
+    if (b.t === 'p' && i === 0) return `<div class="lx-card answer"><p class="eyebrow">Short answer</p><p>${inline(b.text, ic)}</p></div>`
+    if (b.t === 'p') return `<p${/^\*\*[^*]+\*\*$/.test(b.text) ? ' class="take"' : ''}>${inline(b.text, ic)}</p>`
+    // A list where every item opens with a bold number is drawn as big numbers side by side.
+    if (b.t === 'list' && !b.ordered && b.items.every((t) => /^\*\*\d[^*]*\*\*/.test(t))) return `<ul class="stats">${b.items.map((t) => `<li>${inline(t, ic)}</li>`).join('')}</ul>`
     if (b.t === 'list') { const t = b.ordered ? 'ol' : 'ul'; return `<${t}>${b.items.map((i) => `<li>${inline(i, ic)}</li>`).join('')}</${t}>` }
     const label = esc(`Table: ${plain(b.head.join(', '))}`)
     return `<div class="tbl" role="region" aria-label="${label}" tabindex="0"><table><thead><tr>${b.head.map((c) => `<th scope="col">${inline(c, ic)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c, ic)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
@@ -145,13 +149,13 @@ export function postBody(p: Post, all: Post[], ctx: Ctx): string {
 
   const sources = order.map((id) => p.sources.find((s) => s.id === id)!).map((s) =>
     `<li id="src-${esc(s.id)}"><a href="${esc(href(s.url, ctx) ?? '')}" rel="noopener">${esc(s.title)}</a>. ${esc(s.by)}, ${esc(s.year)}. <span class="meta">Checked on ${time(s.checked)}.</span> <a class="back" href="#cite-${esc(s.id)}-1">Back to text</a></li>`)
-  const contents = toc.length >= 4 ? `<nav class="toc" aria-label="Contents"><p class="eyebrow">Contents</p><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join('')}</ol></nav>` : ''
+  const contents = toc.length >= 4 ? `<nav class="toc" aria-label="Contents"><details><summary>In this post</summary><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join('')}</ol></details></nav>` : ''
   const meta = [
     'By LyfeX',
     p.published ? `Published ${time(p.published)}` : 'Not published',
     p.updated && p.updated !== p.published ? `Updated ${time(p.updated)}` : '',
   ].filter(Boolean).join('. ')
-  const video = /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(p.video) ? `<p><a href="${esc(p.video)}" rel="noopener">Watch the video on YouTube</a></p>` : ''
+  const video = /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(p.video) ? `<p><a class="lx-outline gel-sm watch" href="${esc(p.video)}" rel="noopener">Watch the video on YouTube</a></p>` : ''
   const more = all.filter((o) => o.slug !== p.slug && ctx.live.includes(o.slug)).sort(newest).slice(0, 3)
 
   return frame(`<main class="post">${crumbs(ctx, p.title)}<article>
