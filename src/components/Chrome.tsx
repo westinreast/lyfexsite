@@ -22,6 +22,7 @@ export function Footer({ home = false }: { home?: boolean }) {
         <div><Lockup /><div className="tag">{TAGLINE}</div></div>
         <div className="fl">
           <a href={section(home, 'how')}>Method</a><a href={`${BASE}macro-calculator/`}>Calculator</a><a href={`${BASE}pricing/`}>Pricing</a><a href={section(home, 'about')}>About</a>
+          {import.meta.env.VITE_BLOG_LIVE && <a href={`${BASE}blog/`}>Blog</a>}
           <a href={`${BASE}support/`}>Support</a><a href="#/delete-account">Delete account</a>
           <a href={PRIVACY_URL}>Privacy</a><a href={TERMS_URL}>Terms</a>
         </div>

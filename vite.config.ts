@@ -3,6 +3,15 @@ import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { emitBlog } from './blog/emit.mjs'
+import { loadPosts } from './blog/load.mjs'
+
+// content/blog/*.md: published posts only, except in `npm run blog:preview` (mode blog-preview).
+const blogFor = (mode: string) => {
+  const preview = mode === 'blog-preview'
+  const posts = loadPosts(process.env.BLOG_DIR).filter((p) => preview || p.status === 'published')
+  return { preview, posts, define: { 'import.meta.env.VITE_BLOG_LIVE': JSON.stringify(posts.length ? '1' : '') } }
+}
 
 // Real files with real text for /, /pricing/, /support/ and /macro-calculator/: the client build's index.html,
 // each page's head tags (src/pages.ts) and the page rendered to HTML by a second build of src/entry-server.tsx.
@@ -11,7 +20,7 @@ import { pathToFileURL } from 'node:url'
 // Unknown paths keep answering 200 with the home page. 404.html (GitHub Pages deep-link fallback) is written only
 // under a sub-path base: on Cloudflare Pages a top-level 404.html would switch off the single-page fallback that
 // /saved and /app/claim rely on today.
-const prerender = (): Plugin => {
+const prerender = (blog: ReturnType<typeof blogFor>): Plugin => {
   let base = '/'
   let out = 'dist'
   let root = '.'
@@ -20,12 +29,13 @@ const prerender = (): Plugin => {
     apply: 'build',
     configResolved: (c) => { base = c.base; out = c.build.outDir; root = c.root },
     async closeBundle() {
-      const tmp = join(root, 'node_modules/.prerender')
+      // One folder per output, so two builds at once do not overwrite each other.
+      const tmp = resolve(root, '.prerender', resolve(root, out).replace(/\W+/g, '_'))
       await build({
-        configFile: false, root, base, logLevel: 'warn', plugins: [react()],
+        configFile: false, root, base, logLevel: 'warn', plugins: [react()], define: blog.define,
         build: { ssr: 'src/entry-server.tsx', outDir: tmp, emptyOutDir: true },
       })
-      const file = join(root, 'node_modules/.prerender/entry-server.js')
+      const file = join(tmp, 'entry-server.js')
       const server = await import(`${pathToFileURL(file).href}?t=${Date.now()}`)
       const dist = resolve(root, out) // --outDir may be absolute
       const shell = readFileSync(join(dist, 'index.html'), 'utf8')
@@ -39,6 +49,7 @@ const prerender = (): Plugin => {
         writeFileSync(join(dir, 'index.html'), html(page))
       }
       if (base !== '/') writeFileSync(join(dist, '404.html'), html('home'))
+      emitBlog({ server, shell, root, dist, base, ...blog })
     },
   }
 }
@@ -60,8 +71,11 @@ const CSP = [
   "object-src 'none'",
 ].join('; ')
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const blog = blogFor(mode)
+  return {
   base: '/',
+  define: blog.define,
   plugins: [
     react(),
     {
@@ -70,10 +84,11 @@ export default defineConfig({
       transformIndexHtml: (html: string) =>
         html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
     },
-    prerender(),
+    prerender(blog),
   ],
   build: {
     outDir: 'dist',
     sourcemap: false,
   },
+  }
 })

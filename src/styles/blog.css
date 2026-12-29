@@ -1,0 +1,53 @@
+/* Blog pages only: the build writes this to its own file, so no other page carries it. Tokens and no bold. */
+.blog .quiz-link{display:inline-flex;align-items:center;text-decoration:none}
+@media (max-width:640px){.blog .nav-in>.gel-sm{margin-left:auto}}
+.post{max-width:46rem;margin:0 auto;padding-block:clamp(16px,4vw,40px) 32px;font-size:16px;line-height:1.75;min-width:0}
+.post h1{font-size:clamp(22px,4.5vw,32px);line-height:1.3;margin:0 0 12px;text-wrap:balance;overflow-wrap:break-word}
+.post h2{font-size:clamp(18px,2.6vw,22px);line-height:1.35;margin:40px 0 12px;text-wrap:balance}
+.post h3{font-size:17px;line-height:1.45;margin:28px 0 8px;color:var(--lx-text-secondary)}
+.post p,.post ul,.post ol{margin:0 0 18px}
+.post ul,.post ol{padding-left:24px}
+.post li{margin-bottom:8px}
+.post li::marker{color:var(--lx-text-tertiary)}
+.post a{color:var(--lx-data-accent);text-underline-offset:3px;overflow-wrap:anywhere}
+.post a.lx-gel{color:var(--lx-on-primary);overflow-wrap:normal}
+.post strong{color:var(--lx-violet-bright)}
+.post em{font-style:normal;color:var(--lx-text-secondary)}
+.post sup{font-size:11px;line-height:0;margin-left:2px}
+.post sup a{text-decoration:none;padding:4px 3px}
+.post .meta{font-size:12px;line-height:1.6;color:var(--lx-text-tertiary)}
+.post .meta a{color:inherit}
+.post h1,.post h2,.post [id^="cite-"],.post li[id]{scroll-margin-top:84px}
+.crumbs{font-size:11px;line-height:1.6;color:var(--lx-text-tertiary);margin-bottom:16px}
+.post .crumbs a{color:var(--lx-text-secondary)}
+.toc{border:1px solid var(--lx-border-subtle);border-radius:var(--lx-radius-lg);padding:16px;margin:0 0 24px;font-size:13px;line-height:1.6}
+.toc .eyebrow,.post .toc ol{margin-bottom:0}
+.toc .eyebrow{margin-bottom:8px}
+.tbl{overflow-x:auto;margin:0 0 20px;border:1px solid var(--lx-border-subtle);border-radius:var(--lx-radius-md);background:var(--lx-glass-fill-subtle)}
+.tbl table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--lx-border-hairline);min-width:8ch}
+.tbl th{color:var(--lx-text-secondary)}
+.tbl tr:last-child td{border-bottom:0}
+.sources{border-top:1px solid var(--lx-border-hairline);margin-top:32px}
+.sources ol{font-size:13px;line-height:1.65}
+.sources .back{font-size:11px;white-space:nowrap}
+.post .ad,.post .end{margin:32px 0;padding:20px}
+.post .ad .eyebrow,.post .end .eyebrow{margin:0 0 12px}
+.ad-in{display:flex;gap:20px;align-items:center;justify-content:space-between}
+.ad-copy{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.ad .lockup{font-size:16px}
+.ad .lockup img{width:1.25em;height:1.25em}
+.post .ad p.ad-h{font-size:19px;line-height:1.35;margin:0;text-wrap:balance}
+.post .ad p.ad-l{font-size:13px;line-height:1.6;margin:0;color:var(--lx-text-secondary)}
+.ad-shot{width:180px;max-width:100%;height:auto;flex:none;border-radius:18px;box-shadow:0 0 0 1px var(--lx-border-subtle)}
+.post .btn{text-align:center;line-height:1.4;padding-block:10px}
+@media (max-width:560px){.ad-in{flex-direction:column;align-items:stretch}.ad-shot{align-self:center;width:220px}.post .ad,.post .end{padding:16px}}
+.post .end h2{margin:0 0 8px}
+.post .end p:not(.eyebrow){font-size:14px;color:var(--lx-text-secondary)}
+.post ul.cards{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px}
+.post .cards li{margin:0;padding:18px}
+.post .cards h2{margin:0 0 8px;font-size:17px}
+.post .cards p{font-size:13px;line-height:1.65;margin:0 0 8px;color:var(--lx-text-secondary)}
+.post .cards p.meta{margin:0}
+.more{margin-top:32px}
+.draft-band{background:var(--lx-lab-amber);color:var(--lx-background);text-align:center;font-size:13px;line-height:1.5;letter-spacing:.1em;padding:10px 16px}
