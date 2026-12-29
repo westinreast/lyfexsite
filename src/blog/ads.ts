@@ -35,5 +35,5 @@ export function adFor(post: { slug: string; query: string; cta: string; ad?: str
 export const END: Record<Cta, { headline: string; line: string; button: string }> = {
   calculator: { headline: 'Work out your numbers', line: 'Calories and macros from your height, weight, age and activity. Free, no account.', button: 'Open the calculator' },
   quiz: { headline: 'Start with your numbers', line: 'Six questions or fewer. Calories and macros on the page.', button: 'Take the quiz' },
-  app: { headline: 'Know the next thing', line: 'Training, food and readiness in one Android app. Free to start.', button: 'Get LyfeX on Google Play' },
+  app: { headline: 'What makes you different?', line: 'Training, food and readiness in one Android app. Free to start.', button: 'Get LyfeX on Google Play' },
 }

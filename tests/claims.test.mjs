@@ -50,6 +50,15 @@ ok('retired cards are gone', ['G', 'S', 'L'].every((id) => !Q.CARDS.some((c) => 
 ok('minor is refused', Q.refusal({ ...base, age: 17 }, false) === 'under_18')
 ok('pregnancy flag is refused', Q.refusal({ ...base, pg: true }, true) === 'pregnancy_or_breastfeeding')
 ok('no result for a minor', Q.result({ ...base, age: 17 }) === null)
+// The slogan is exact, and it is the hero headline, the footer line, the closing line and the app ad card.
+ok('slogan is exact', Q.TAGLINE === 'What makes you different?')
+ok('hero headline is the slogan', Q.HERO.a + Q.HERO.b === Q.TAGLINE)
+ok('plain line under the headline', Q.HERO.sub === 'LyfeX connects your sleep, food, training and labs to show the patterns that are yours.')
+ok('hero still says what the six questions give', Q.HERO.quiz === 'Six questions give you calories and macros.' && /calorie and macro calculator/i.test(Q.HERO.eyebrow))
+ok('no causal or medical claim in the hero', !/\b(causes?|treats?|diagnos\w*)\b/i.test(Object.values(Q.HERO).join(' ')))
+const homeSrc = readFileSync(path.join(root, 'src/Home.tsx'), 'utf8')
+ok('closing line and patterns screenshot on the home page', homeSrc.includes('{TAGLINE} Find out free.') && homeSrc.includes('<Shot id="patterns" className="hero-shot" />'))
+ok('app ad card headline is the slogan, plain line kept', readFileSync(path.join(root, 'src/blog/ads.ts'), 'utf8').includes(`app: { headline: '${Q.TAGLINE}', line: 'Training, food and readiness in one Android app. Free to start.'`))
 // The waitlist strings flip with one switch and carry-over stays off.
 ok('carry over on, and the page says so', Q.CARRY_OVER_READY === true && /come with you/.test(Q.PHASE.carryOver))
 // Westin 2026-12-27: the site talks as if the app is out. One step: the code in the email, no second button.

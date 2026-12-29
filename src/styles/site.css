@@ -30,6 +30,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(14px,5vw,64px) clamp(24px,5vw,56px)}
 @media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:12px}}
+/* The app's Patterns screen: its own row under the hero, or a third column when there is room. */
+.hero-shot{grid-column:1/-1;justify-self:center;width:min(340px,100%)}
+@media (min-width:1080px){.hero .eyebrow{text-wrap:balance}.hero{grid-template-columns:minmax(0,1fr) minmax(0,340px) minmax(0,270px);column-gap:28px}.hero-shot{grid-column:auto;width:100%}.hero .h-hero{font-size:38px}}
+.hero-quiz{font-size:11px;letter-spacing:.02em;line-height:1.5;color:var(--lx-text-secondary);margin:12px 0 0}
+.hero-quiz+.proof{margin-top:4px}
 .eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lx-text-tertiary);margin:0 0 12px}
 .h-hero{font-size:clamp(26px,4.4vw,46px);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:0}
 .h-hero .acc{color:var(--lx-violet-bright)}

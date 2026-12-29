@@ -1,4 +1,4 @@
-// Site copy and the three switches. Wording set 1 (Speed), picked by Westin on Dec 11, 2026.
+// Site copy and the three switches. The slogan (TAGLINE) is Westin's exact wording; quiz and section copy is set 1 (Speed).
 import { PLAN_PRICES } from './prices'
 
 /** One switch for the launch phase. It flips every waitlist string and the store button. */
@@ -30,13 +30,15 @@ export const PRIVACY_URL = 'https://lyfex.ai/privacy/'
 export const TERMS_URL = 'https://lyfex.ai/terms'
 export const SUPPORT_EMAIL = 'westinreast@lyfex.ai'
 export const STORE_TITLE = 'LyfeX: Workout & Macro Tracker'
-export const TAGLINE = 'Know the next thing.'
+export const TAGLINE = 'What makes you different?'
 export const PURPOSE = 'LyfeX exists so anyone trying to change their body knows the next right step and never has to guess again.'
 
 export const HERO = {
   eyebrow: 'Free calorie and macro calculator. No account to start',
-  a: 'Your ', b: 'calories and macros', c: ' in one minute.',
-  sub: 'Answer six questions. See your calories, protein, carbs and fat, and about when you could reach your goal.',
+  // The headline is TAGLINE, split so the last word takes the accent colour.
+  a: 'What makes you ', b: 'different?',
+  sub: 'LyfeX connects your sleep, food, training and labs to show the patterns that are yours.',
+  quiz: 'Six questions give you calories and macros.',
   small: SAVES_ANSWERS ? 'Your answers stay in this browser until you save them with your email. Android app first.' : 'Your answers stay in this browser. Android app first.',
 }
 

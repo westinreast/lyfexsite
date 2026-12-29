@@ -14,12 +14,14 @@ export function Home({ start }: { start: (card: string | null) => void }) {
           <section className="hero" id="top">
             <div>
               <p className="eyebrow">{HERO.eyebrow}</p>
-              <h1 className="h-hero">{HERO.a}<span className="acc">{HERO.b}</span>{HERO.c}</h1>
+              <h1 className="h-hero">{HERO.a}<span className="acc">{HERO.b}</span></h1>
               <p className="sub">{HERO.sub}</p>
+              <p className="hero-quiz">{HERO.quiz}</p>
               <p className="proof">{HERO.small}</p>
               <p className="proof calc-link"><a href={`${import.meta.env.BASE_URL}macro-calculator/`}>Just want the numbers? Use the calculator</a></p>
             </div>
             <QuizCard start={start} />
+            <Shot id="patterns" className="hero-shot" />
           </section>
         </div>
       </div>
@@ -94,7 +96,7 @@ export function Home({ start }: { start: (card: string | null) => void }) {
         </section>
 
         <section className="final">
-          <h2 className="h2">{TAGLINE} Start free.</h2>
+          <h2 className="h2">{TAGLINE} Find out free.</h2>
           <button className="lx-gel" type="button" onClick={toQuiz}>Take the quiz</button>
           <p className="proof" style={{ marginTop: 14 }}>{PHASE.homeProof}</p>
         </section>
