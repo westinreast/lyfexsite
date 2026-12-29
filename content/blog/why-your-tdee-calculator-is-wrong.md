@@ -2,10 +2,10 @@
 title: Why your TDEE calculator is wrong, and how to check it
 description: A calculator gives a starting guess. Here is how to estimate your real maintenance from 2 to 4 weeks of weigh-ins and logged food.
 query: adaptive TDEE
-status: draft
-published:
+status: published
+published: 2026-12-28
 updated:
-reviewed:
+reviewed: 2026-12-28
 cta: calculator
 video:
 sources:

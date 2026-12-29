@@ -2,10 +2,10 @@
 title: When to take a deload week, and how to run it
 description: Deload when performance, soreness and joints tell you to, or every 4 to 8 hard weeks. Cut sets, keep the lifts, and ease back in.
 query: deload week
-status: draft
-published:
+status: published
+published: 2026-12-28
 updated:
-reviewed:
+reviewed: 2026-12-28
 cta: app
 video:
 sources:

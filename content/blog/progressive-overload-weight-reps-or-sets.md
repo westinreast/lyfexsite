@@ -2,10 +2,10 @@
 title: "Progressive overload: add weight, reps or sets?"
 description: Add reps first, then weight, and add sets only when progress stalls and you are recovering. A simple rule by experience and lift type.
 query: progressive overload
-status: draft
-published:
+status: published
+published: 2026-12-28
 updated:
-reviewed:
+reviewed: 2026-12-28
 cta: app
 video:
 sources:
