@@ -13,7 +13,7 @@ import { CALC_FAQ, SECTIONS } from './copy'
 import { EmailCard } from './EmailCard'
 import { MACRO_MAIL_URL } from './mail'
 import { SummaryBar } from './SummaryBar'
-import { compute, EXAMPLE, load, save, type CalcGoal, type CalcInput, type Outcome } from './model'
+import { compute, EXAMPLE, load, PERSONAL, save, stillExample, type CalcGoal, type CalcInput, type Outcome } from './model'
 
 const GOALS: [CalcGoal, string][] = [['lose', 'Lose fat'], ['hold', 'Hold'], ['build', 'Build muscle']]
 
@@ -61,7 +61,7 @@ function floorLine(r: Result, sex: string): string {
   return r.direction === 'lose' && r.calories === floor ? `${num(floor)} kcal is the lowest daily goal shown here, so the pace may be slower than the one picked.` : ''
 }
 
-function Results({ out, i, example }: { out: Outcome; i: CalcInput; example: boolean }) {
+function Results({ out, i, left }: { out: Outcome; i: CalcInput; left: string }) {
   if (out.kind === 'refused') {
     const s = STOPS[out.code]
     const body = out.code === 'bmi_floor' ? 'LyfeX does not set a calorie deficit at this weight. Hold and Build muscle are open to you.' : s.b
@@ -85,7 +85,7 @@ function Results({ out, i, example }: { out: Outcome; i: CalcInput; example: boo
   const floor = floorLine(r, i.sex)
   return (
     <div className="lx-card res-card">
-      {example && <p className="mc-example">Example. Change anything to see yours.</p>}
+      {left && <p className="mc-example">Still the example: {left}. Set {left.includes(' ') ? 'them' : 'it'} to see your numbers.</p>}
       <dl className="mc-kcal" aria-live="polite">
         <div><dt>Maintenance calories (TDEE)</dt><dd className="mc-tdee"><span>{num(r.tdee)}</span> kcal a day</dd></div>
         <div><dt>Goal calories</dt><dd className="res-kcal mc-goal"><span>{num(r.calories)}</span> kcal a day</dd></div>
@@ -100,20 +100,24 @@ function Results({ out, i, example }: { out: Outcome; i: CalcInput; example: boo
 export function Calculator({ start }: { start: (card: string | null) => void }) {
   // The build draws the example; a returning visitor's own inputs come in right after, before anything is typed.
   const [i, setI] = useState<CalcInput>(EXAMPLE)
-  const [example, setExample] = useState(true)
+  // Which of sex, age, height and weight are the visitor's own. A saved visit counts as all four.
+  const [own, setOwn] = useState<ReadonlySet<string>>(new Set())
   useLayoutEffect(() => {
     let saved: CalcInput | null = null
     try { saved = load(window.localStorage) } catch { /* storage off */ }
-    if (saved) { setI(saved); setExample(false) }
+    if (saved) { setI(saved); setOwn(new Set(PERSONAL)) }
   }, [])
   useEffect(() => { document.documentElement.classList.remove('boot-saved') }, [])
   const set = (p: Partial<CalcInput>) => {
     const next = { ...i, ...p }
     setI(next)
-    setExample(false)
-    try { save(window.localStorage, next) } catch { /* storage off */ }
+    const mine = new Set([...own, ...Object.keys(p)])
+    setOwn(mine)
+    // Remembered only once it is all theirs, so a saved visit never carries an example value.
+    if (!stillExample(mine) || next.pg || next.ed) try { save(window.localStorage, next) } catch { /* storage off */ }
   }
   const out = compute(i)
+  const left = stillExample(own)
   const base = import.meta.env.BASE_URL
   return (
     <div className="lx-backdrop page">
@@ -126,9 +130,9 @@ export function Calculator({ start }: { start: (card: string | null) => void }) 
           <div className="res mc">
             <Inputs i={i} set={set} />
             <div className="res-side">
-              <div id="mc-results"><Results out={out} i={i} example={example} /></div>
-              {MACRO_MAIL_URL && out.kind === 'ok' && !example && <EmailCard r={out.r} />}
-              {MACRO_MAIL_URL && example && <p className="qsmall">Enter your own numbers and you can have them emailed.</p>}
+              <div id="mc-results"><Results out={out} i={i} left={left} /></div>
+              {MACRO_MAIL_URL && out.kind === 'ok' && !left && <EmailCard r={out.r} />}
+              {MACRO_MAIL_URL && left && <p className="qsmall">Set your {left} and you can have the numbers emailed.</p>}
             </div>
           </div>
         </section>
@@ -151,7 +155,7 @@ export function Calculator({ start }: { start: (card: string | null) => void }) 
         </section>
         <Footer />
       </div>
-      {out.kind === 'ok' && <SummaryBar r={out.r} example={example} />}
+      {out.kind === 'ok' && <SummaryBar r={out.r} example={!!left} />}
     </div>
   )
 }

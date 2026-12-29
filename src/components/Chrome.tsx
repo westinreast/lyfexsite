@@ -1,4 +1,5 @@
 import { Lockup } from './Lockup'
+import { Menu } from './Menu'
 import { PHASE, PRIVACY_URL, TAGLINE, TERMS_URL } from '../content'
 
 const BASE = import.meta.env.BASE_URL
@@ -11,6 +12,10 @@ export function Nav({ onQuiz, home = false }: { onQuiz: () => void; home?: boole
       <a className="lockup" href={BASE} aria-label="LyfeX home"><img alt="" src={`${import.meta.env.BASE_URL}crest.svg`} /><span>LYFE<span className="x">X</span></span></a>
       <nav className="links" aria-label="Sections"><a href={section(home, 'how')}>Method</a><a href={`${BASE}macro-calculator/`}>Calculator</a><a href={`${BASE}pricing/`}>Pricing</a><a href={section(home, 'about')}>About</a></nav>
       <button className="lx-outline gel-sm" type="button" onClick={onQuiz}>Take the quiz</button>
+      <Menu links={[
+        [`${BASE}macro-calculator/`, 'Macro calculator'], [section(home, 'how'), 'Method'], [`${BASE}pricing/`, 'Pricing'],
+        [section(home, 'about'), 'About'], [`${BASE}support/`, 'Support'],
+      ]} />
     </div></div></header>
   )
 }

@@ -17,6 +17,7 @@ export function Home({ start }: { start: (card: string | null) => void }) {
               <h1 className="h-hero">{HERO.a}<span className="acc">{HERO.b}</span>{HERO.c}</h1>
               <p className="sub">{HERO.sub}</p>
               <p className="proof">{HERO.small}</p>
+              <p className="proof calc-link"><a href={`${import.meta.env.BASE_URL}macro-calculator/`}>Just want the numbers? Use the calculator</a></p>
             </div>
             <QuizCard start={start} />
           </section>

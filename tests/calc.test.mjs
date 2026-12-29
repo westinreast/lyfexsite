@@ -71,6 +71,11 @@ for (const sex of ['Female', 'Male']) for (const age of [18, 100]) for (const he
   }
 ok('engine calories stay inside 1200 to 7000', lo >= 1200 && hi <= 7000 && hi > 6000, `${lo} ${hi}`)
 
+// ── What is still the example. ──
+ok('all four named at first', C.stillExample(new Set()) === 'sex, age, height and weight')
+ok('one input does not clear it', C.stillExample(new Set(['age'])) === 'sex, height and weight' && C.stillExample(new Set(['sex', 'age', 'goal', 'act'])) === 'height and weight')
+ok('cleared only by all four', C.stillExample(new Set(['sex', 'age', 'heightIn'])) === 'weight' && C.stillExample(new Set(C.PERSONAL)) === '')
+
 // ── Remembering. ──
 const mem = () => { const m = new Map(); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) } }
 const s = mem()
