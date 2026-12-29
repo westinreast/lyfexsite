@@ -53,10 +53,12 @@ ok('no result for a minor', Q.result({ ...base, age: 17 }) === null)
 // The slogan is exact, and it is the hero headline, the footer line, the closing line and the app ad card.
 ok('slogan is exact', Q.TAGLINE === 'What makes you different?')
 ok('hero headline is the slogan', Q.HERO.a + Q.HERO.b === Q.TAGLINE)
-ok('plain line under the headline', Q.HERO.sub === 'LyfeX connects your sleep, food, training and labs to show the patterns that are yours.')
-ok('hero still says what the six questions give', Q.HERO.quiz === 'Six questions give you calories and macros.' && /calorie and macro calculator/i.test(Q.HERO.eyebrow))
 ok('no causal or medical claim in the hero', !/\b(causes?|treats?|diagnos\w*)\b/i.test(Object.values(Q.HERO).join(' ')))
 const homeSrc = readFileSync(path.join(root, 'src/Home.tsx'), 'utf8')
+// Westin 2026-12-29: the top is the slogan and then the quiz itself, no button. The calculator link and the small print sit under the quiz.
+const heroTop = homeSrc.slice(homeSrc.indexOf('className="hero-top"'), homeSrc.indexOf('<QuizCard'))
+ok('only the headline sits above the quiz', heroTop.includes('<h1') && !/<(button|p|Shot)[ >]/.test(heroTop))
+ok('calculator link and small print come after the quiz', homeSrc.indexOf('<QuizCard') < homeSrc.indexOf('Just want the numbers?') && homeSrc.indexOf('<QuizCard') < homeSrc.indexOf('{HERO.small}'))
 ok('closing line and patterns screenshot on the home page', homeSrc.includes('{TAGLINE} Find out free.') && homeSrc.includes('<Shot id="patterns" className="hero-shot" />'))
 ok('app ad card headline is the slogan, plain line kept', readFileSync(path.join(root, 'src/blog/ads.ts'), 'utf8').includes(`app: { headline: '${Q.TAGLINE}', line: 'Training, food and readiness in one Android app. Free to start.'`))
 // The waitlist strings flip with one switch and carry-over stays off.
@@ -85,7 +87,7 @@ const lines = (C) => [C.HERO.small, C.STEPS[0].s, C.PHASE.consent, C.PHASE.brows
 ok('before the backend: every line says only the email is saved or the answers stay in the browser', Off.SAVES_ANSWERS === false && lines(Off).every(saysEmailOnly), lines(Off).join(' | '))
 ok('before the backend: the consent says only the email is saved', /Only my email is saved/.test(Off.PHASE.consent))
 ok('after the backend: no line claims only the email is saved or that answers never leave the browser', On.SAVES_ANSWERS === true && ![On.PHASE.consent, On.PHASE.browserNote].some((t) => /only my email|only in this browser/i.test(t)), [On.PHASE.consent, On.PHASE.browserNote].join(' | '))
-ok('after the backend: the hero and step 1 say the answers stay until saved', /until you save/.test(On.HERO.small) && /until you save/.test(On.STEPS[0].s))
+ok('after the backend: the line under the quiz and step 1 say the answers stay until saved', /until you save/.test(On.HERO.small) && /until you save/.test(On.STEPS[0].s))
 ok('after the backend: the consent names the answers, the numbers and deletion', /my answers and these numbers/.test(On.PHASE.consent) && /delete/.test(On.PHASE.consent))
 ok('consent text id is v2 exactly when answers are saved', /wq-consent-2026-12-v2/.test(readFileSync(path.join(root, 'src/quiz/save.ts'), 'utf8')))
 ok('plan page never says nothing is saved', !/Nothing is saved/.test(readFileSync(path.join(root, 'src/Plan.tsx'), 'utf8')))

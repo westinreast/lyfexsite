@@ -1,4 +1,4 @@
-// Blog pages as plain HTML strings: no React on the visitor's side and no script. The build (blog/emit.mjs) and
+// Blog pages as plain HTML strings: no React on the visitor's side. Posts run no script; the listing runs search.js only. The build (blog/emit.mjs) and
 // the preview call this through src/entry-server.tsx.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Footer } from '../components/Chrome'
@@ -95,8 +95,10 @@ export function adIndex(blocks: Block[]): number {
 // ── Pieces every blog page shares ──
 const header = (ctx: Ctx) => `<header class="nav"><div class="wrap"><div class="nav-in">
 <a class="lockup" href="${ctx.base}" aria-label="LyfeX home"><img alt="" src="${esc(ctx.asset('crest.svg'))}" /><span>LYFE<span class="x">X</span></span></a>
-<nav class="links" aria-label="Sections"><a href="${ctx.base}#how">Method</a><a href="${ctx.base}macro-calculator/">Calculator</a><a href="${ctx.base}pricing/">Pricing</a><a href="${ctx.base}#about">About</a></nav>
+<nav class="links" aria-label="Sections"><a href="${ctx.base}#how">Method</a><a href="${ctx.base}macro-calculator/">Calculator</a><a href="${ctx.base}pricing/">Pricing</a><a href="${ctx.base}blog/">Blog</a><a href="${ctx.base}#about">About</a></nav>
 <a class="lx-outline gel-sm quiz-link" href="${ctx.base}#quiz">Take the quiz</a>
+<details class="blog-menu"><summary class="menu-btn" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></summary>
+<nav class="menu-panel" aria-label="Menu"><a href="${ctx.base}macro-calculator/">Macro calculator</a><a href="${ctx.base}#how">Method</a><a href="${ctx.base}pricing/">Pricing</a><a href="${ctx.base}blog/">Blog</a><a href="${ctx.base}#about">About</a><a href="${ctx.base}support/">Support</a></nav></details>
 </div></div></header>`
 
 // The footer is the site's own. Its hash link needs the app, so it points at the home page.
@@ -110,7 +112,10 @@ const crumbs = (ctx: Ctx, last?: string) => `<nav class="crumbs" aria-label="Bre
 
 const newest = (a: Post, b: Post) => (b.published || '9999').localeCompare(a.published || '9999') || a.slug.localeCompare(b.slug)
 
-const card = (p: Post, ctx: Ctx) => `<li class="lx-card"><h2><a href="${ctx.base}blog/${p.slug}/">${esc(p.title)}</a></h2><p>${esc(p.description)}</p><p class="meta">${p.published ? time(p.published) : 'Draft'}</p></li>`
+/** What the search box looks through: title, description, the question the post answers and its section titles. */
+const findable = (p: Post) => [p.title, p.description, p.query, ...parse(p.body).flatMap((b) => (b.t === 'h' ? [plain(b.text)] : []))].join(' ').toLowerCase()
+
+const card = (p: Post, ctx: Ctx, find = false) => `<li class="lx-card"${find ? ` data-find="${esc(findable(p))}"` : ''}><h2><a href="${ctx.base}blog/${p.slug}/">${esc(p.title)}</a></h2><p>${esc(p.description)}</p><p class="meta">${p.published ? time(p.published) : 'Draft'}</p></li>`
 
 // ── The post ──
 export function postBody(p: Post, all: Post[], ctx: Ctx): string {
@@ -168,7 +173,11 @@ ${sources.length ? `<section class="sources" aria-labelledby="sources"><h2 id="s
 export const LIST_META = { title: 'LyfeX Blog: training and food, with sources', description: 'Plain answers on calories, macros, training and recovery, with the sources behind each claim.' }
 
 export function listBody(posts: Post[], ctx: Ctx): string {
-  return frame(`<main class="post">${crumbs(ctx)}<h1>LyfeX Blog</h1><p>${esc(LIST_META.description)}</p><ul class="cards">${[...posts].sort(newest).map((p) => card(p, ctx)).join('')}</ul></main>`, ctx)
+  return frame(`<main class="post">${crumbs(ctx)}<h1>LyfeX Blog</h1><p>${esc(LIST_META.description)}</p>
+<div class="find" role="search" hidden><label class="eyebrow" for="blog-search">Search the blog</label><input id="blog-search" type="search" placeholder="Try protein or sleep" autocomplete="off" /></div>
+<p class="eyebrow" id="blog-list-head" role="status">Recent articles</p>
+<ul class="cards">${[...posts].sort(newest).map((p) => card(p, ctx, true)).join('')}</ul>
+<p id="blog-none" hidden>No articles match that. Try a shorter word.</p></main>`, ctx)
 }
 
 // ── Head, feed, sitemap ──

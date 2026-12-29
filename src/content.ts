@@ -34,11 +34,9 @@ export const TAGLINE = 'What makes you different?'
 export const PURPOSE = 'LyfeX exists so anyone trying to change their body knows the next right step and never has to guess again.'
 
 export const HERO = {
-  eyebrow: 'Free calorie and macro calculator. No account to start',
   // The headline is TAGLINE, split so the last word takes the accent colour.
   a: 'What makes you ', b: 'different?',
-  sub: 'LyfeX connects your sleep, food, training and labs to show the patterns that are yours.',
-  quiz: 'Six questions give you calories and macros.',
+  // Sits under the quiz, not in the hero.
   small: SAVES_ANSWERS ? 'Your answers stay in this browser until you save them with your email. Android app first.' : 'Your answers stay in this browser. Android app first.',
 }
 

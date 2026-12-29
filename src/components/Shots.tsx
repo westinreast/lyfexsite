@@ -29,7 +29,7 @@ export function Shot({ id, className = '', card = false }: { id: ShotId; classNa
   return (
     <div className={`shot ${className}`.trim()}>
       <div className="win" style={{ aspectRatio: `${W}/${h}` }}>
-        <img src={IMG[id]} alt={ALT[id]} decoding="async" loading={id === 'patterns' ? 'lazy' : undefined} width={W} height={HEIGHT[id] ?? 905} style={{ marginTop: `${(-top / W) * 100}%` }} />
+        <img src={IMG[id]} alt={ALT[id]} decoding="async" width={W} height={HEIGHT[id] ?? 905} style={{ marginTop: `${(-top / W) * 100}%` }} />
       </div>
     </div>
   )

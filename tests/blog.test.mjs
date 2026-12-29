@@ -79,6 +79,9 @@ ok('campaign tags', html.includes('/macro-calculator/?utm_source=blog&amp;utm_me
 ok('card picture has a size and loads late', /<img class="ad-shot" src="\/assets\/blog\/food-[0-9a-f]+\.webp" width="\d+" height="\d+" alt="[^"]+" loading="lazy"/.test(html))
 ok('listing, feed, sitemap', read(pub, 'blog/index.html').includes('/blog/fixture-published/') && read(pub, 'blog/rss.xml').includes('<link>https://lyfex.ai/blog/fixture-published/</link>') && read(pub, 'sitemap.xml').includes('<loc>https://lyfex.ai/blog/fixture-published/</loc><lastmod>2026-12-01</lastmod>'))
 ok('footer link', read(pub, 'index.html').includes('href="/blog/"'))
+const listing = read(pub, 'blog/index.html')
+ok('listing has a search box and one script', listing.includes('id="blog-search"') && listing.includes('Recent articles') && /data-find="[^"]*[a-z]/.test(listing) && (listing.match(/<script(?! type="application\/ld\+json")/g) ?? []).length === 1 && /src="\/assets\/blog-search-[0-9a-f]+\.js"/.test(listing))
+ok('blog is in the top bar and the phone menu', (read(pub, 'index.html').match(/href="\/blog\/"/g) ?? []).length === 3 && (html.match(/<nav class="menu-panel"[\s\S]*?<\/nav>/)?.[0] ?? '').includes('href="/blog/"'))
 
 const pre = vite('preview', fixtures, 'blog-preview')
 const draft = read(pre, 'blog/fixture-hidden-draft/index.html')

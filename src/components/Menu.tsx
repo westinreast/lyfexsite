@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * The nav links where the top bar has no room for them (the CSS hides this above 640px). The button keeps its place
+ * The nav links where the top bar has no room for them (the CSS hides this above 760px). The button keeps its place
  * but stays invisible until the app is running, so a prerendered page never shows a button that does nothing; the
  * footer carries the same links.
  */

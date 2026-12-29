@@ -32,9 +32,12 @@ export function emitBlog({ server, shell, root, dist, base, posts, preview }) {
   const css = readFileSync(join(root, 'src/styles/blog.css'), 'utf8')
   const cssPath = `assets/blog-${hash(css)}.css`
   put(cssPath, css)
+  const search = readFileSync(join(root, 'src/blog/search.js'), 'utf8')
+  const searchPath = `assets/blog-search-${hash(search)}.js`
+  put(searchPath, search)
 
   const ctx = { base, live: posts.map((p) => p.slug), asset }
-  // The site's built head (charset, policy, fonts, styles) without the app's script: these pages run none.
+  // The site's built head (charset, policy, fonts, styles) without the app's script. Only the listing runs one, its search box.
   const plainShell = shell
     .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
     .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
@@ -44,7 +47,7 @@ export function emitBlog({ server, shell, root, dist, base, posts, preview }) {
     .replace('<div id="root"></div>', () => `${preview && band ? BAND : ''}<div id="root">${body}</div>`)
 
   const drafts = posts.some((p) => p.status !== 'published')
-  put('blog/index.html', page(server.blogHead(null), server.listBody(posts, ctx), drafts))
+  put('blog/index.html', page(`${server.blogHead(null)}\n    <script defer src="${base}${searchPath}"></script>`, server.listBody(posts, ctx), drafts))
   for (const p of posts) put(`blog/${p.slug}/index.html`, page(server.blogHead(p), server.postBody(p, posts, ctx), p.status !== 'published'))
   put('blog/rss.xml', server.rss(posts))
   const map = join(dist, 'sitemap.xml')

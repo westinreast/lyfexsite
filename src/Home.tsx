@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Footer, Nav } from './components/Chrome'
 import { Plans } from './components/Plans'
 import { QuizCard } from './components/QuizCard'
@@ -6,21 +7,29 @@ import { FAQ, HERO, PHASE, PRIVACY_URL, PURPOSE, SECTIONS, STEPS, TAGLINE, THREE
 
 export function Home({ start }: { start: (card: string | null) => void }) {
   const toQuiz = () => document.getElementById('quiz')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  // The quiz is the call to action: the bar's quiz button waits until it has scrolled away.
+  const quiz = useRef<HTMLDivElement>(null)
+  const [quizInView, setQuizInView] = useState(true)
+  useEffect(() => {
+    if (!quiz.current) return
+    const io = new IntersectionObserver(([e]) => setQuizInView(e.isIntersecting), { rootMargin: '-70px 0px 0px 0px' })
+    io.observe(quiz.current)
+    return () => io.disconnect()
+  }, [])
   return (
     <>
       <div className="lx-backdrop">
-        <Nav onQuiz={toQuiz} home />
+        <Nav onQuiz={toQuiz} home hideQuiz={quizInView} />
         <div className="wrap">
           <section className="hero" id="top">
-            <div>
-              <p className="eyebrow">{HERO.eyebrow}</p>
+            <div className="hero-top">
               <h1 className="h-hero">{HERO.a}<span className="acc">{HERO.b}</span></h1>
-              <p className="sub">{HERO.sub}</p>
-              <p className="hero-quiz">{HERO.quiz}</p>
-              <p className="proof">{HERO.small}</p>
-              <p className="proof calc-link"><a href={`${import.meta.env.BASE_URL}macro-calculator/`}>Just want the numbers? Use the calculator</a></p>
             </div>
-            <QuizCard start={start} />
+            <div className="hero-quiz" ref={quiz}>
+              <QuizCard start={start} />
+              <p className="proof calc-link"><a href={`${import.meta.env.BASE_URL}macro-calculator/`}>Just want the numbers? Use the calculator</a></p>
+              <p className="proof">{HERO.small}</p>
+            </div>
             <Shot id="patterns" className="hero-shot" />
           </section>
         </div>
