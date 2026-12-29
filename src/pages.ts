@@ -63,7 +63,7 @@ export function headTags(page: PrerenderPage): string {
     '<meta property="og:site_name" content="LyfeX" />',
     '<meta property="og:type" content="website" />',
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${SITE}/share.jpg" />`,
+    `<meta property="og:image" content="${SITE}/lyfex-share.jpg" />`,
     '<meta property="og:image:width" content="1024" />',
     '<meta property="og:image:height" content="500" />',
     '<meta name="twitter:card" content="summary_large_image" />',
