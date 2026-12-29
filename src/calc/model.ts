@@ -25,6 +25,17 @@ export const EXAMPLE: CalcInput = {
   units: 'imperial', sex: 'Female', age: 30, heightIn: 66, weightLb: 160, act: 'light', goal: 'lose', pace: null, pg: false, ed: false,
 }
 
+/** The four inputs that make the numbers someone's own. Until each has been set, what is left is named. */
+export const PERSONAL = ['sex', 'age', 'heightIn', 'weightLb'] as const
+export type Personal = (typeof PERSONAL)[number]
+const NAMES: Record<Personal, string> = { sex: 'sex', age: 'age', heightIn: 'height', weightLb: 'weight' }
+
+/** "height and weight"; empty when every one is set. */
+export function stillExample(set: ReadonlySet<string>): string {
+  const left = PERSONAL.filter((k) => !set.has(k)).map((k) => NAMES[k])
+  return left.length > 1 ? `${left.slice(0, -1).join(', ')} and ${left[left.length - 1]}` : left.join('')
+}
+
 const QUIZ_GOAL = { lose: 'fat', hold: 'feel', build: 'mus' } as const
 
 export function toQuiz(i: CalcInput): QState {
