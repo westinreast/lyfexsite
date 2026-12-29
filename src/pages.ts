@@ -43,7 +43,7 @@ export const jsonLd = () => ({
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'LyfeX', legalName: 'Vitalshield Solutions LLC', url: `${SITE}/`, logo: `${SITE}/icon.png` },
-    { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'LyfeX', url: `${SITE}/`, publisher: { '@id': `${SITE}/#org` } },
+    { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'LyfeX', alternateName: ['LyfeX app', 'lyfex.ai'], url: `${SITE}/`, publisher: { '@id': `${SITE}/#org` } },
     {
       '@type': 'MobileApplication', name: STORE_TITLE, operatingSystem: 'ANDROID', applicationCategory: 'HealthApplication',
       installUrl: PLAY_URL, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, publisher: { '@id': `${SITE}/#org` },
@@ -60,10 +60,13 @@ export function headTags(page: PrerenderPage): string {
     `<link rel="canonical" href="${url}" />`,
     `<meta property="og:title" content="${attr(m.title)}" />`,
     `<meta property="og:description" content="${attr(m.description)}" />`,
+    '<meta property="og:site_name" content="LyfeX" />',
     '<meta property="og:type" content="website" />',
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${SITE}/icon.png" />`,
-    '<meta name="twitter:card" content="summary" />',
+    `<meta property="og:image" content="${SITE}/share.jpg" />`,
+    '<meta property="og:image:width" content="1024" />',
+    '<meta property="og:image:height" content="500" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
   ]
   if (page === 'home') tags.push(`<script type="application/ld+json">${JSON.stringify(jsonLd()).replace(/</g, '\\u003c')}</script>`)
   return tags.join('\n    ')

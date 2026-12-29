@@ -35,7 +35,7 @@ const metas = S.PRERENDERED.map((p) => S.PAGE_META[p])
 ok('titles and descriptions are all different', new Set(metas.map((m) => m.title)).size === 4 && new Set(metas.map((m) => m.description)).size === 4)
 for (const p of S.PRERENDERED) {
   const h = S.headTags(p), url = 'https://lyfex.ai' + S.PAGE_META[p].path
-  ok('canonical and og', h.includes(`<link rel="canonical" href="${url}" />`) && h.includes('property="og:image" content="https://lyfex.ai/icon.png"'), p)
+  ok('canonical and og', h.includes(`<link rel="canonical" href="${url}" />`) && h.includes('property="og:image" content="https://lyfex.ai/share.jpg"'), p)
   ok('copy rules', !/[\u2014\u2013!]|\btargets?\b/i.test(S.PAGE_META[p].title + S.PAGE_META[p].description), p)
 }
 const ld = JSON.parse(S.headTags('home').match(/ld\+json">(.*)<\/script>/)[1])
